@@ -1,4 +1,6 @@
 -- ज्योतिष सिक्नुहोस्: external source (astro.sandeepkafle.com.np/learn/) data import
+USE vedic_astrology_learn;
+
 INSERT INTO courses (slug, title_np, description, is_published)
 VALUES ('jyotish-siknuhos', 'ज्योतिष सिक्नुहोस्', 'तल दिइएका हरेक खण्डले कुण्डलीको एउटा महत्त्वपूर्ण पाटो छुट्टै सिकाउँछ। क्रमशः पढ्नुहोस् — सजिलैसँग वैदिक ज्योतिषको आधार बुझ्न सकिनेछ।', 1)
 ON DUPLICATE KEY UPDATE title_np = VALUES(title_np), description = VALUES(description), is_published = 1;

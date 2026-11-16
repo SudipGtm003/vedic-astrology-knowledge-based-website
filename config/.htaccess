@@ -1,0 +1,3 @@
+# config/ holds included PHP only (credentials, helpers, layout) - no pages.
+# Block direct HTTP access as defence in depth.
+Require all denied

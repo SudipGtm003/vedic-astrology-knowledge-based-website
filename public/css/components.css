@@ -1,0 +1,139 @@
+/* components.css - alerts, tags, page head, breadcrumb, badges, stats, lang, progress, back-to-top */
+
+.alert {
+  margin-block: 1rem;
+  padding: .75rem 1rem;
+  border-radius: var(--radius);
+  border-left: 4px solid;
+  font-size: .9rem;
+}
+.alert ul { margin: 0; padding-left: 1.1rem; }
+.alert-success { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.alert-warning { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+.alert-error { background: var(--err-soft); border-color: var(--err); color: var(--err); }
+
+.page-body { padding-block: 1.75rem 3rem; min-height: 60vh; }
+.page-head { position: relative; margin-bottom: 1.5rem; }
+.page-head.has-artwork { padding-right: 116px; }
+.page-head-artwork {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 88px;
+  height: 88px;
+  padding: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 50%; /* card icon र mantra art सँग एउटै आकार */
+  box-shadow: var(--shadow-1);
+  object-fit: contain;
+}
+
+
+.breadcrumb { font-size: .8rem; color: var(--ink-faint); margin-bottom: .5rem; }
+.breadcrumb a { color: var(--ink-soft); }
+.breadcrumb a:hover { color: var(--brand); }
+
+.sanskrit-block {
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  padding: .75rem 1rem;
+  border-radius: var(--radius-sm);
+  margin-block: 1rem;
+}
+.sanskrit-block p { margin: .35rem 0 0; }
+.tag {
+  display: inline-block;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-size: .75rem;
+  font-weight: 600;
+  padding: .15rem .55rem;
+  border-radius: var(--radius-sm);
+  margin-right: .35rem;
+}
+ul.plain { list-style: none; margin: 0; padding: 0; }
+ul.plain li { padding: .4rem 0 .4rem 1.1rem; border-bottom: 1px dashed var(--line); position: relative; }
+ul.plain li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .95rem;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+ul.plain li:last-child { border-bottom: 0; }
+
+.loading { opacity: .5; pointer-events: none; }
+
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.stat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+.stat-num { font-family: var(--font); font-size: 1.6rem; color: var(--brand); font-weight: 700; }
+.stat-label { font-size: .8rem; color: var(--ink-faint); }
+
+.badge {
+  display: inline-block;
+  font-size: .72rem;
+  padding: .12rem .5rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+}
+.badge-on { background: var(--ok-soft); color: var(--ok); }
+.badge-off { background: var(--err-soft); color: var(--err); }
+.badge-admin { background: var(--accent-soft); color: var(--accent-dark); }
+.badge-student { background: var(--brand-soft); color: var(--brand-dark); }
+
+
+.back-to-top {
+  position: fixed;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  z-index: 70;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .3);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity .2s ease, transform .2s ease, visibility .2s ease, background .15s ease;
+}
+.back-to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+.back-to-top:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--ink); }
+
+body[data-lang="np"] .lang-en { display: none; }
+body[data-lang="en"] .lang-np { display: none; }
+
+.lang-hint {
+  font-size: .72rem;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: .35rem;
+}
+
+.progress-bar {
+  height: 8px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: .75rem;
+}
+.progress-bar span { display: block; height: 100%; background: var(--accent); }

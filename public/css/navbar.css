@@ -1,0 +1,111 @@
+/* navbar.css - main navigation links + dropdown menus */
+
+.main-nav {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: .1rem;
+  flex: 1 1 auto;
+}
+
+.nav-item { position: relative; }
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .5rem .5rem;
+  margin: 0;
+  font-family: inherit;
+  font-size: .9rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .12s ease, border-color .12s ease;
+}
+.nav-link:hover { color: var(--brand); text-decoration: none; }
+.nav-link.active {
+  color: var(--brand);
+  font-weight: 600;
+  border-bottom-color: var(--brand);
+}
+.nav-link-key { font-weight: 600; color: var(--brand-dark); }
+.nav-link-key:hover { color: var(--brand); }
+
+.nav-item:has(> .drop-btn) > .nav-link { padding-right: 1.05rem; }
+
+
+.drop-btn {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+.drop-btn::before,
+.drop-trigger::after {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translate(-1px, -1px);
+  margin-inline: auto;
+}
+.drop-btn:hover { color: var(--brand); }
+.nav-item.open > .drop-btn { color: var(--brand); }
+.nav-item.open > .drop-btn::before,
+.nav-item.open > .drop-trigger::after { transform: rotate(-135deg) translate(-2px, -2px); }
+
+.drop-trigger { padding-right: 1.15rem; }
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 0;
+  min-width: 210px;
+  margin: 0;
+  padding: .35rem 0;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-drop);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity .14s ease, transform .14s ease, visibility .14s;
+}
+.nav-item.open > .dropdown,
+.nav-item:focus-within > .dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.dropdown li a {
+  display: block;
+  padding: .45rem .95rem;
+  font-size: .875rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+}
+.dropdown li a:hover {
+  background: var(--paper);
+  color: var(--brand);
+  border-left-color: var(--brand);
+}

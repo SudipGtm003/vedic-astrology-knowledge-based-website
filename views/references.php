@@ -49,7 +49,7 @@ require __DIR__ . '/../config/includes/header.php';
   <aside class="sidebar">
     <h2><?= e(bilingual_value('यस पृष्ठमा', 'On this page')) ?></h2>
     <input id="sidebar-filter" type="search" placeholder="<?= e(bilingual_value('खोज्नुहोस्…', 'Filter…')) ?>"
-           aria-label="<?= e(bilingual_value('खोज्नुहोस्', 'Filter')) ?>" style="margin-bottom:.6rem">
+           aria-label="<?= e(bilingual_value('खोज्नुहोस्', 'Filter')) ?>">
     <ul>
       <?php foreach ($sections as [$id, $np, $en]): ?>
         <li data-filter-item><a href="#<?= e($id) ?>"><?= e(bilingual_value($np, $en)) ?></a></li>
@@ -58,7 +58,7 @@ require __DIR__ . '/../config/includes/header.php';
   </aside>
 
   <div>
-    <section id="classical" class="card" style="margin-bottom:1.25rem">
+    <section id="classical" class="card mb-2">
       <h2><?= e(bilingual_value('शास्त्रीय सिद्धान्त', 'Classical Principles')) ?></h2>
       <?= bilingual(
           'वैदिक ज्योतिषका प्रमुख ग्रन्थहरूमा बृहत् पाराशर होर शास्त्र, फलदीपिका, जातक पारिजात र वेदाङ्ग ज्योतिष पर्दछन्। यी ग्रन्थहरूमा ग्रह, भाव, योग र दशाका नियमहरू व्यवस्थित रूपमा वर्णन गरिएका छन्।',
@@ -70,7 +70,7 @@ require __DIR__ . '/../config/includes/header.php';
       ) ?>
     </section>
 
-    <section id="sanskrit" class="card" style="margin-bottom:1.25rem">
+    <section id="sanskrit" class="card mb-2">
       <h2><?= e(bilingual_value('संस्कृत सन्दर्भ', 'Sanskrit References')) ?></h2>
       <p class="muted"><?= e(bilingual_value(
           'संस्कृत पदहरू यहाँ मूल देवनागरीमा राखिएका छन्, तिनको अर्थ सँगै दिइएको छ।',
@@ -101,11 +101,11 @@ require __DIR__ . '/../config/includes/header.php';
       <?php endif; ?>
     </section>
 
-    <section id="nepali" class="card" style="margin-bottom:1.25rem">
+    <section id="nepali" class="card mb-2">
       <h2><?= e(bilingual_value('नेपाली अनुवाद', 'Nepali Translation')) ?></h2>
       <?= bilingual(
-          'यो मञ्चको मूल भाषा नेपाली हो। सबै विषय, पाठ र क्विज नेपालीमा उपलब्ध छन्, जसले नेपाली माध्यमका विद्यार्थीलाई आफ्नै भाषामा अध्ययन गर्न सहज बनाउँछ।',
-          'Nepali is the primary language of this platform. Every topic, lesson and quiz is available in Nepali, which makes study easier for students taught in Nepali medium.'
+          'यो मञ्चको मूल भाषा नेपाली हो। सबै विषय र पाठ नेपालीमा उपलब्ध छन्, जसले नेपाली माध्यमका विद्यार्थीलाई आफ्नै भाषामा अध्ययन गर्न सहज बनाउँछ।',
+          'Nepali is the primary language of this platform. Every topic and lesson is available in Nepali, which makes study easier for students taught in Nepali medium.'
       ) ?>
     </section>
 
@@ -135,7 +135,7 @@ require __DIR__ . '/../config/includes/header.php';
             </tbody>
           </table>
         </div>
-        <p style="margin-top:1rem">
+        <p class="mt-1">
           <a class="btn btn-ghost btn-sm" href="<?= e($base) ?>views/topic.php?category=nakshatra"><?= e(bilingual_value('सबै उपाय हेर्नुहोस्', 'View all remedies')) ?></a>
         </p>
       <?php endif; ?>

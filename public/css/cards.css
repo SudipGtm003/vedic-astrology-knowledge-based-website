@@ -1,0 +1,91 @@
+/* cards.css - grids, cards, section titles, topic gallery */
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-1);
+}
+
+.grid { display: grid; gap: 1rem; }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+.card-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  transition: border-color .13s ease;
+}
+.card-link:hover {
+  border-color: var(--brand-line);
+  text-decoration: none;
+}
+
+.card-index { font-family: var(--font); color: var(--brand-mid); font-size: .85rem; font-weight: 700; }
+.card-title { font-family: var(--font); font-size: 1.1rem; margin: .15rem 0 .3rem; color: var(--brand-dark); }
+.card-sanskrit { color: var(--ink-faint); font-size: .8rem; font-style: italic; }
+
+
+.card-artwork { text-align: center; }
+.card-artwork-img {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto .7rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  box-shadow: var(--shadow-1);
+  transition: border-color .15s ease;
+}
+.card-artwork-img img { display: block; width: 64px; height: 64px; object-fit: contain; }
+.card-artwork:hover .card-artwork-img {
+  border-color: var(--accent-line);
+}
+
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font-size: 1.2rem;
+  margin: 1.6rem 0 .9rem;
+}
+.section-title .dot {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.section-title:first-child { margin-top: 0; }
+
+
+.topic-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: .75rem;
+  margin-top: .5rem;
+}
+.topic-gallery-item {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--paper);
+  transition: border-color .15s ease;
+}
+.topic-gallery-item:hover {
+  border-color: var(--brand-line);
+  text-decoration: none;
+}
+.topic-gallery-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}

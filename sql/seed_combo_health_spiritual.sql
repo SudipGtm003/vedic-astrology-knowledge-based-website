@@ -3,9 +3,24 @@
 -- ग्रहको शारीरिक क्षेत्र, भावको शरीर-क्षेत्र, राशिको शरीर-क्षेत्र र
 -- ग्रहको देवता/आध्यात्मिक स्वरूप आधारित शास्त्रीय सम्बन्धबाट रचित।
 
-ALTER TABLE graha_bhava_rashi
-  ADD COLUMN IF NOT EXISTS health_indication mediumtext NULL AFTER relationship_indication,
-  ADD COLUMN IF NOT EXISTS spiritual_indication mediumtext NULL AFTER health_indication;
+USE vedic_astrology_learn;
+
+-- Portable + idempotent column adds (MySQL 8 has no IF NOT EXISTS).
+SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'graha_bhava_rashi'
+               AND COLUMN_NAME = 'health_indication');
+SET @sql := IF(@col = 0,
+    'ALTER TABLE graha_bhava_rashi ADD COLUMN health_indication MEDIUMTEXT NULL AFTER relationship_indication',
+    'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'graha_bhava_rashi'
+               AND COLUMN_NAME = 'spiritual_indication');
+SET @sql := IF(@col = 0,
+    'ALTER TABLE graha_bhava_rashi ADD COLUMN spiritual_indication MEDIUMTEXT NULL AFTER health_indication',
+    'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 UPDATE graha_bhava_rashi t
 JOIN grahas g ON g.id = t.graha_id

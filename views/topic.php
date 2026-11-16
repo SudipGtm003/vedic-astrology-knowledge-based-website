@@ -79,7 +79,6 @@ $topicGallery = [];
 $remedies = [];
 $related = [];
 $listing = [];
-$topicQuiz = null;
 
 if ($mode === 'listing') {
     $category = fetch_one('SELECT id, code, name_np, name_en FROM categories WHERE code = :c', [':c' => $code]);
@@ -144,14 +143,6 @@ if ($mode === 'listing') {
          LIMIT 8',
         [':id' => (int) $row['id']]
     );
-    $topicQuiz = fetch_one(
-        'SELECT question_np, question_en, option_a, option_b, option_c, option_d,
-                correct_option, explanation_np
-         FROM topic_quizzes
-         WHERE topic_id = :id
-         LIMIT 1',
-        [':id' => (int) $row['id']]
-    );
     $pageTitle = bilingual_value($row['name_np'], $row['name_en']);
 }
 
@@ -165,7 +156,7 @@ require __DIR__ . '/../config/includes/header.php';
   <aside class="sidebar sidebar-scroll-wrap">
     <h2>विषय सूची</h2>
 
-    <form class="search-form" style="margin-bottom:.75rem" onsubmit="return false">
+    <form class="search-form" onsubmit="return false">
       <input type="search" id="sidebar-filter" placeholder="फिल्टर…" aria-label="Filter topics">
     </form>
 
@@ -261,7 +252,7 @@ require __DIR__ . '/../config/includes/header.php';
       </div>
 
       <?php if ($topicGallery !== []): ?>
-        <div class="card" style="margin-bottom:1rem">
+        <div class="card mb-1">
           <h2>रत्नका तस्बिरहरू</h2>
           <div class="topic-gallery">
             <?php foreach ($topicGallery as $galleryUrl): ?>
@@ -280,21 +271,21 @@ require __DIR__ . '/../config/includes/header.php';
       <?php else: ?>
 
         <?php if (trim((string) $topicContent['summary_np'])): ?>
-          <div class="card" style="margin-bottom:1rem">
+          <div class="card mb-1">
             <h2>परिचय</h2>
             <?= bilingual($topicContent['summary_np'], $topicContent['summary_en']) ?>
           </div>
         <?php endif; ?>
 
         <?php if (trim((string) $topicContent['characteristics'])): ?>
-          <div class="card" style="margin-bottom:1rem">
+          <div class="card mb-1">
             <h2>विशेषताहरू</h2>
             <?= bi_paragraphs($topicContent['characteristics']) ?>
           </div>
         <?php endif; ?>
 
         <?php if (trim((string) $topicContent['effects'])): ?>
-          <div class="card" style="margin-bottom:1rem">
+          <div class="card mb-1">
             <h2>प्रभाव</h2>
             <?= bi_paragraphs($topicContent['effects']) ?>
           </div>
@@ -305,20 +296,20 @@ require __DIR__ . '/../config/includes/header.php';
             <span class="lang-hint">संस्कृत शब्दावली</span>
             <strong><?= e($topicContent['sanskrit_term']) ?></strong>
             <?php if (trim((string) $topicContent['sanskrit_meaning'])): ?>
-              <p style="margin:.35rem 0 0"><?= e($topicContent['sanskrit_meaning']) ?></p>
+              <p><?= e($topicContent['sanskrit_meaning']) ?></p>
             <?php endif; ?>
           </div>
         <?php endif; ?>
 
         <?php if (trim((string) $topicContent['classical_reference'])): ?>
-          <div class="card" style="margin-bottom:1rem">
+          <div class="card mb-1">
             <h2>पारम्परिक स्रोत</h2>
             <p><?= e($topicContent['classical_reference']) ?></p>
           </div>
         <?php endif; ?>
 
         <?php if ($remedies !== []): ?>
-          <div class="card" style="margin-bottom:1rem">
+          <div class="card mb-1">
             <h2>उपाय</h2>
             <ul class="plain">
               <?php foreach ($remedies as $r): ?>
@@ -336,7 +327,7 @@ require __DIR__ . '/../config/includes/header.php';
           <div class="grid grid-4">
             <?php foreach ($related as $r): ?>
               <a class="card card-link" href="?slug=<?= e($r['slug']) ?>">
-                <div class="card-title" style="font-size:.95rem"><?= e(bilingual_value($r['name_np'], $r['name_en'])) ?></div>
+                <div class="card-title card-title-sm"><?= e(bilingual_value($r['name_np'], $r['name_en'])) ?></div>
               </a>
             <?php endforeach; ?>
           </div>
@@ -347,30 +338,5 @@ require __DIR__ . '/../config/includes/header.php';
 
   </div>
 </div>
-
-<?php if ($topicQuiz !== null): ?>
-  <section class="topic-quiz" data-topic-quiz
-           data-correct="<?= e((string) $topicQuiz['correct_option']) ?>"
-           data-explanation="<?= e((string) $topicQuiz['explanation_np']) ?>"
-           data-msg-right="<?= e(bilingual_value('सही उत्तर! बधाई छ।', 'Correct answer! Well done.')) ?>"
-           data-msg-wrong="<?= e(bilingual_value('गलत उत्तर — सही उत्तर हाइलाइट भयो।', 'Wrong answer — the correct one is highlighted.')) ?>">
-    <span class="topic-quiz-badge"><?= e(bilingual_value('विषय क्विज', 'Topic Quiz')) ?></span>
-    <h2><?= e(bilingual_value((string) $topicQuiz['question_np'], (string) $topicQuiz['question_en'])) ?></h2>
-
-    <div class="topic-quiz-options">
-      <?php foreach (['a', 'b', 'c', 'd'] as $letter): ?>
-        <button type="button" data-option="<?= $letter ?>">
-          <span class="topic-quiz-letter"><?= strtoupper($letter) ?></span>
-          <span class="topic-quiz-text"><?= e((string) $topicQuiz['option_' . $letter]) ?></span>
-        </button>
-      <?php endforeach; ?>
-    </div>
-
-    <div class="topic-quiz-result" hidden>
-      <p class="topic-quiz-verdict"></p>
-      <p class="topic-quiz-explain"></p>
-    </div>
-  </section>
-<?php endif; ?>
 
 <?php require __DIR__ . '/../config/includes/footer.php'; ?>

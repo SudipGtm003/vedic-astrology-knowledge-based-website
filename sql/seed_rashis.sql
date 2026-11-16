@@ -5,7 +5,7 @@
 
 USE vedic_astrology_learn;
 
-INSERT INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort_order, is_published) VALUES
+INSERT IGNORE INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort_order, is_published) VALUES
 (41,2,'mesha','Mesha','Aries','मेष राशि',1,1),
 (42,2,'vrishabha','Vrishabha','Taurus','वृषभ राशि',2,1),
 (43,2,'mithuna','Mithuna','Gemini','मिथुन राशि',3,1),
@@ -19,7 +19,7 @@ INSERT INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort
 (51,2,'kumbha','Kumbha','Aquarius','कुम्भ राशि',11,1),
 (52,2,'meena','Meena','Pisces','मीन राशि',12,1);
 
-INSERT INTO topic_content (topic_id, summary_np, summary_en, characteristics, effects, classical_reference, sanskrit_term, sanskrit_meaning) VALUES
+INSERT IGNORE INTO topic_content (topic_id, summary_np, summary_en, characteristics, effects, classical_reference, sanskrit_term, sanskrit_meaning) VALUES
 (41,'मेष कुण्डलीको पहिलो राशि हो र यसको स्वामी मङ्गल हो। यो अग्नि तत्त्वको चर राशि हो जसले ऊर्जा, नेतृत्व र नयाँ सुरुवातलाई जनाउँछ।','Aries is the first sign of the zodiac, ruled by Mars. It is a movable fire sign representing energy, leadership and new beginnings.',
 '1. अग्नि तत्त्वको ऊर्जा र उत्साह
 2. चर राशि — नयाँ कुरा सुरु गर्ने
@@ -141,7 +141,7 @@ INSERT INTO topic_content (topic_id, summary_np, summary_en, characteristics, ef
 4. भ्रम र अनिर्णय
 5. पैर र चम्पासँग सम्बन्ध','Brihat Parashara Hora Shastra, Adhyaya 25','मीन','माछा — मुक्ति र प्रवाह');
 
-INSERT INTO topic_remedies (topic_id, remedy_np, remedy_en, sort_order) VALUES
+INSERT IGNORE INTO topic_remedies (topic_id, remedy_np, remedy_en, sort_order) VALUES
 (41,'मङ्गलबार हनुमान चालीसाको पाठ गर्ने।','Recite Hanuman Chalisa on Tuesdays.',1),
 (42,'शुक्रबार मा लक्ष्मी मन्त्र जप्ने।','Chant the Lakshmi mantra on Fridays.',1),
 (43,'बुधवार गणेशलाई दूर्वा चढाउने।','Offer durva grass to Ganesh on Wednesdays.',1),

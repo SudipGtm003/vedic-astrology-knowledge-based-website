@@ -129,7 +129,7 @@ require __DIR__ . '/config/includes/header.php';
       <label for="phone_np">मोबाइल नम्बर <span class="muted">(ऐच्छिक)</span></label>
       <input type="tel" id="phone_np" name="phone_np" value="<?= e($phone) ?>" placeholder="98XXXXXXXX" autocomplete="tel" pattern="9[6-9][0-9]{8}">
 
-      <h3 style="margin-top:1.25rem">पासवर्ड परिवर्तन <span class="muted">(ऐच्छिक)</span></h3>
+      <h3 class="mt-2">पासवर्ड परिवर्तन <span class="muted">(ऐच्छिक)</span></h3>
 
       <label for="current_password">हालको पासवर्ड</label>
       <input type="password" id="current_password" name="current_password" autocomplete="current-password">

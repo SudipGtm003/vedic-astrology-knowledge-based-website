@@ -26,7 +26,7 @@ if ($currentCat === '' && $currentSlug !== '') {
 $section = '';
 if ($isHome) {
     $section = 'home';
-} elseif (in_array($currentFile, ['guide.php', 'quiz.php'], true)) {
+} elseif ($currentFile === 'guide.php') {
     $section = 'learn';
 } elseif ($currentFile === 'combo.php') {
     $section = 'combination';
@@ -72,14 +72,6 @@ $referenceMenu = [
     ['references.php#nepali', 'नेपाली अनुवाद', 'Nepali Translation'],
     ['references.php#remedies', 'वैदिक उपाय', 'Vedic Remedies'],
 ];
-
-$topicNavCats = fetch_all(
-    'SELECT c.code, c.name_np, c.name_en
-     FROM categories c
-     JOIN topics t ON t.category_id = c.id AND t.is_published = 1
-     GROUP BY c.id
-     ORDER BY c.sort_order'
-);
 ?>
 <!DOCTYPE html>
 <html lang="<?= current_lang() === 'en' ? 'en' : 'ne' ?>">
@@ -89,7 +81,7 @@ $topicNavCats = fetch_all(
 <title><?= e($pageTitle) ?> — <?= e(SITE_NAME) ?></title>
 <meta name="description" content="<?= e(SITE_TAGLINE) ?>">
 <link rel="icon" type="image/png" href="<?= e($base) ?>public/img/om.png">
-<link rel="stylesheet" href="<?= e($base) ?>public/css/style.css?v=<?= e((string) @filemtime(__DIR__ . '/../../public/css/style.css')) ?>">
+<link rel="stylesheet" href="<?= e($base) ?>public/css/main.css?v=<?= e(css_version()) ?>">
 </head>
 <body data-lang="<?= e(current_lang()) ?>">
 
@@ -197,8 +189,6 @@ $topicNavCats = fetch_all(
         </ul>
       </div>
 
-      <img class="nav-om" src="<?= e($base) ?>public/img/om.png" width="20" height="20" alt="" aria-hidden="true">
-
     </nav>
 
     <div class="header-actions">
@@ -212,31 +202,6 @@ $topicNavCats = fetch_all(
     </div>
 
   </div>
-
-  <nav class="topic-nav" aria-label="<?= e(bilingual_value('सबै विषय', 'All topics')) ?>">
-    <div class="tnav-track" id="tnav-track">
-      <?php foreach ($topicNavCats as $navCat): ?>
-        <?php $navCode = (string) $navCat['code']; ?>
-        <a class="tnav-link<?= $currentCat === $navCode ? ' active' : '' ?>"
-           href="<?= e($base) ?>views/topic.php?category=<?= e($navCode) ?>"
-           <?= $currentCat === $navCode ? 'aria-current="page"' : '' ?>><?= e(bilingual_value($navCat['name_np'], $navCat['name_en'])) ?></a>
-      <?php endforeach; ?>
-    </div>
-    <button class="tnav-btn tnav-prev" type="button" hidden
-            aria-label="<?= e(bilingual_value('बायाँ स्क्रोल', 'Scroll left')) ?>">
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-    <button class="tnav-btn tnav-next" type="button" hidden
-            aria-label="<?= e(bilingual_value('दायाँ स्क्रोल', 'Scroll right')) ?>">
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-        <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </nav>
 </header>
 
 <?php if ($flash !== null): ?>

@@ -365,34 +365,6 @@ const VAL = (() => {
     });
   }
 
-  function initTopicNav() {
-    const nav = document.querySelector('.topic-nav');
-    if (!nav) return;
-
-    const track = nav.querySelector('.tnav-track');
-    const prev = nav.querySelector('.tnav-prev');
-    const next = nav.querySelector('.tnav-next');
-    if (!track || !prev || !next) return;
-
-    const sync = () => {
-      const max = track.scrollWidth - track.clientWidth;
-      prev.hidden = track.scrollLeft <= 2;
-      next.hidden = max <= 2 || track.scrollLeft >= max - 2;
-    };
-    const step = () => Math.max(260, Math.round(track.clientWidth * 0.7));
-
-    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
-    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
-    track.addEventListener('scroll', sync, { passive: true });
-    window.addEventListener('resize', sync);
-
-    const active = track.querySelector('a.active');
-    if (active && track.scrollWidth > track.clientWidth) {
-      track.scrollLeft = Math.max(0, active.offsetLeft - (track.clientWidth - active.offsetWidth) / 2);
-    }
-    sync();
-  }
-
   function initBackToTop() {
     const button = document.querySelector('.back-to-top');
     if (!button) return;
@@ -466,6 +438,10 @@ const VAL = (() => {
     const input = document.getElementById('sidebar-filter');
     if (!input) return;
 
+    // Enter थिच्दा फिल्टर फॉर्म पेज रिलोड नहोस्
+    const form = input.closest('form');
+    if (form) form.addEventListener('submit', (event) => event.preventDefault());
+
     input.addEventListener('input', () => {
       const term = input.value.trim().toLowerCase();
 
@@ -523,84 +499,17 @@ const VAL = (() => {
     apply();
   }
 
-  function initTopicQuiz() {
-    document.querySelectorAll('[data-topic-quiz]').forEach((box) => {
-      if (box.dataset.quizReady === '1') return;
-      box.dataset.quizReady = '1';
-
-      const correct = box.dataset.correct || '';
-      const result = box.querySelector('.topic-quiz-result');
-      const verdict = box.querySelector('.topic-quiz-verdict');
-      const explain = box.querySelector('.topic-quiz-explain');
-      const options = [...box.querySelectorAll('[data-option]')];
-
-      options.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (box.classList.contains('is-answered')) return;
-          box.classList.add('is-answered');
-
-          const ok = btn.dataset.option === correct;
-          btn.classList.add(ok ? 'is-correct' : 'is-wrong');
-          if (!ok) {
-            const right = options.find((o) => o.dataset.option === correct);
-            if (right) right.classList.add('is-correct');
-          }
-          options.forEach((o) => { o.disabled = true; });
-
-          if (verdict) {
-            verdict.textContent = ok
-              ? (box.dataset.msgRight || 'Correct!')
-              : (box.dataset.msgWrong || 'Wrong!');
-            verdict.classList.add(ok ? 'is-right' : 'is-wrong');
-          }
-          if (explain) explain.textContent = box.dataset.explanation || '';
-          if (result) result.hidden = false;
-        });
-      });
-    });
-  }
-
-  function initRailFooterGap() {
-    const rail = document.querySelector('.layout > .sidebar');
-    const footer = document.querySelector('.site-footer');
-    if (!rail || !footer) return;
-
-    let ticking = false;
-    const apply = () => {
-      ticking = false;
-      if (getComputedStyle(rail).position !== 'fixed') {
-        rail.style.height = '';
-        return;
-      }
-      const railTop = rail.getBoundingClientRect().top;
-      const avail = window.innerHeight - railTop;
-      const gap = footer.getBoundingClientRect().top - railTop;
-      rail.style.height = Math.max(0, Math.min(avail, gap)) + 'px';
-    };
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(apply);
-    };
-
-    apply();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-  }
-
   document.addEventListener('DOMContentLoaded', () => {
     initNavbar();
-    initTopicNav();
     initRailTop();
     initSideGroups();
     initComboTool();
     initConfirmForms();
     initSidebarFilter();
     initMantraFilter();
-    initTopicQuiz();
-    initRailFooterGap();
     initBackToTop();
   });
 
   return { request, escapeHtml };
 })();
+

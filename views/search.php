@@ -23,7 +23,7 @@ require __DIR__ . '/../config/includes/header.php';
   <p class="muted">विषय, संयोजन र पाठ्यक्रममा खोज्नुहोस्।</p>
 </div>
 
-<form class="search-form" method="get" action="<?= e($base) ?>views/search.php" style="max-width:520px; margin-bottom:1.5rem">
+<form class="search-form search-form-lg" method="get" action="<?= e($base) ?>views/search.php">
   <input type="search" name="q" value="<?= e($query) ?>" placeholder="खोज शब्द लेख्नुहोस्…" aria-label="खोज शब्द" autofocus>
   <button type="submit">खोज्नु</button>
 </form>

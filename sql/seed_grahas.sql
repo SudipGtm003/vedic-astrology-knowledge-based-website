@@ -5,7 +5,7 @@
 
 USE vedic_astrology_learn;
 
-INSERT INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort_order, is_published) VALUES
+INSERT IGNORE INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort_order, is_published) VALUES
 (21,3,'surya','Surya','Sun','सूर्य',1,1),
 (22,3,'chandra','Chandra','Moon','चन्द्र',2,1),
 (23,3,'mangala','Mangala','Mars','मङ्गल',3,1),
@@ -16,7 +16,7 @@ INSERT INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort
 (28,3,'rahu','Rahu','Rahu (North Node)','राहु',8,1),
 (29,3,'ketu','Ketu','Ketu (South Node)','केतु',9,1);
 
-INSERT INTO topic_content (topic_id, summary_np, summary_en, characteristics, effects, classical_reference, sanskrit_term, sanskrit_meaning) VALUES
+INSERT IGNORE INTO topic_content (topic_id, summary_np, summary_en, characteristics, effects, classical_reference, sanskrit_term, sanskrit_meaning) VALUES
 (21,'सूर्य ज्योतिषको राजा हो। यसले आत्मा, पिता, अधिकार, आत्मविश्वास र सम्मानलाई जनाउँछ। जन्मकुण्डलीमा बलियो सूर्यले नेतृत्व गुण र ख्याति दिन्छ।','The Sun is the king of the zodiac. It signifies the soul, father, authority, self-confidence and honour. A strong Sun in the chart gives leadership qualities and reputation.',
 '1. आत्मबल र आत्मविश्वास
 2. नेतृत्व गुण र प्रशासनिक क्षमता
@@ -108,7 +108,7 @@ INSERT INTO topic_content (topic_id, summary_np, summary_en, characteristics, ef
 4. भौतिक कुरामा असफलता
 5. चोट र विच्छेद सँग सम्बन्ध','Brihat Parashara Hora Shastra, Adhyaya 18 (Ketu Phala)','केतु','सर्पमुण्ड — मुक्ति र वैराग्य');
 
-INSERT INTO topic_remedies (topic_id, remedy_np, remedy_en, sort_order) VALUES
+INSERT IGNORE INTO topic_remedies (topic_id, remedy_np, remedy_en, sort_order) VALUES
 (21,'सूर्यलाई जल अर्पण गर्ने र रविवार लाल वस्त्र लगाउने।','Offer water to the Sun and wear red on Sundays.',1),
 (22,'चन्द्रलाई शान्ति गर्न शिवलिंगमा जल चढाउने।','Offer water to a Shiva linga to calm the Moon.',1),
 (23,'मङ्गलबार मङ्गल ग्रहका मन्त्र जप्ने।','Chant the Mars mantra on Tuesdays.',1),

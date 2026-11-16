@@ -1,0 +1,4 @@
+# CSS सधैँ revalidate गराउने (stale mixed-styles बच्न) — 304 Not Modified कायम
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-cache"
+</IfModule>

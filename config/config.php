@@ -33,6 +33,21 @@ function base_path(): string
     return str_repeat('../', substr_count($rel, '/') + 1);
 }
 
+// CSS को cache-busting version: public/css/ का सबै .css फाइलको नयाँसँग filemtime
+function css_version(): string
+{
+    static $version = null;
+
+    if ($version === null) {
+        $version = '0';
+        foreach (glob(ROOT_DIR . '/public/css/*.css') ?: [] as $file) {
+            $version = max($version, (string) @filemtime($file));
+        }
+    }
+
+    return $version;
+}
+
 if (session_status() === PHP_SESSION_NONE) {
     session_name(SESSION_NAME);
     session_set_cookie_params([

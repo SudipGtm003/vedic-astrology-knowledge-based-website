@@ -1,0 +1,19 @@
+/* main.css - master stylesheet
+   यसले सबै component CSS फाइलहरूलाई सही cascade क्रममा import गर्छ।
+   IMPORTANT: @import क्रम (cascade order) महत्त्वपूर्ण छ — फाइलहरू हटाउँदा/सार्दा
+   यसै क्रमको तर्क कायम राख्नुहोस् (media rules सधैँ अन्त्यमा = responsive.css)। */
+
+@import url("variables.css");
+@import url("base.css");
+@import url("header.css");
+@import url("navbar.css");
+@import url("buttons.css");
+@import url("cards.css");
+@import url("mantras.css");
+@import url("forms.css");
+@import url("tables.css");
+@import url("sidebar.css");
+@import url("components.css");
+@import url("combo.css");
+@import url("footer.css");
+@import url("responsive.css");

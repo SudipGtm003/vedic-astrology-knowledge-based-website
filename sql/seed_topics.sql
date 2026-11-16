@@ -2,7 +2,7 @@
 --  Seed Content : Vedic Astrology Learn
 --  Run AFTER sql/schema.sql
 --    mysql -u root -p < sql/seed_topics.sql
---  Contains: 12 Bhava, 9 Graha, 12 Rashi topics + sample combinations
+--  Contains: 12 Bhava sample topics (summary + characteristics + remedies)
 -- ============================================================================
 
 USE vedic_astrology_learn;
@@ -11,7 +11,7 @@ USE vedic_astrology_learn;
 -- BHAVA TOPICS (category_id = 1)
 -- ---------------------------------------------------------------------------
 
-INSERT INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort_order, is_published) VALUES
+INSERT IGNORE INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort_order, is_published) VALUES
 (1,1,'lagna','Lagna','Ascendant / 1st House','लग्न (पहिलो भाव)',1,1),
 (2,1,'dhana','Dhana','House of Wealth / 2nd House','धन भाव (दोस्रो भाव)',2,1),
 (3,1,'sahaja','Sahaja','House of Siblings / 3rd House','सहज भाव (तेस्रो भाव)',3,1),
@@ -25,7 +25,7 @@ INSERT INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort
 (11,1,'labha','Labha','House of Gains / 11th House','लाभ भाव (एघारौं भाव)',11,1),
 (12,1,'vyaya','Vyaya','House of Losses / 12th House','व्यय भाव (बाह्रौं भाव)',12,1);
 
-INSERT INTO topic_content (topic_id, summary_np, summary_en, characteristics, effects, classical_reference, sanskrit_term, sanskrit_meaning) VALUES
+INSERT IGNORE INTO topic_content (topic_id, summary_np, summary_en, characteristics, effects, classical_reference, sanskrit_term, sanskrit_meaning) VALUES
 (1,'लग्न भनेको जन्मको ठ्याक्कै समयमा पूर्व दिशातर्फ उदय भएको राशि हो। ज्योतिषमा यसलाई कुण्डलीको आधार मानिन्छ र जातकको शारीरिक रूप, स्वभाव र जीवनको समग्र दिशा यसैबाट बुझिन्छ।','The Ascendant is the zodiac sign rising on the eastern horizon at the exact moment of birth. It forms the foundation of the chart and indicates the native constitution, temperament and overall direction of life.',
 '1. व्यक्तिको शारीरिक बनावट र ऊर्ध्वाधर गठन
 2. जन्म नै देखिने व्यवहार र पहिलो छाप
@@ -147,7 +147,7 @@ INSERT INTO topic_content (topic_id, summary_np, summary_en, characteristics, ef
 4. अनावश्यक खर्चले तनाव
 5. समाजसेवा र त्यागले कीर्ति','Brihat Parashara Hora Shastra, Adhyaya 24 (Vyaya Phala)','व्यय','व्यय — खर्च र त्याग');
 
-INSERT INTO topic_remedies (topic_id, remedy_np, remedy_en, sort_order) VALUES
+INSERT IGNORE INTO topic_remedies (topic_id, remedy_np, remedy_en, sort_order) VALUES
 (1,'सुता (सातौं) भावलाई बलियो गर्न सोमबार रोज गायलाई गुड खुवाउने।','Feed jaggery to a cow on Mondays to strengthen the spouse house.',1),
 (1,'लग्न बलियो गर्न प्रातःकालमा सूर्यलाई जल अर्पण गर्ने।','Offer water to the Sun at sunrise to strengthen the ascendant.',2),
 (3,'मङ्गलबार मंगल ग्रहका मन्त्र जप्ने।','Chant the Mangala mantra on Tuesdays.',1),

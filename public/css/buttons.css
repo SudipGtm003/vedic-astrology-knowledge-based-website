@@ -1,0 +1,23 @@
+/* buttons.css - .btn and variants (primary / ghost / block / sm) */
+
+.btn {
+  display: inline-block;
+  padding: .4rem .8rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-size: .85rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+.btn:hover { text-decoration: none; }
+.btn-primary { background: var(--brand-soft); color: var(--ink); border-color: var(--brand); }
+.btn-primary:hover { background: #e8e6e0; border-color: var(--brand-dark); color: var(--ink); }
+.btn-ghost { background: transparent; color: var(--brand); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--brand); color: var(--brand-dark); background: var(--brand-soft); }
+.btn-block { width: 100%; margin-top: 1.25rem; }
+.btn-sm { padding: .35rem .75rem; font-size: .8rem; }

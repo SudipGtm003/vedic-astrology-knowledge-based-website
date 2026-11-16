@@ -7,7 +7,7 @@
 
 USE vedic_astrology_learn;
 
-INSERT INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort_order, is_published) VALUES
+INSERT IGNORE INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort_order, is_published) VALUES
 (53,4,'ashwini','Ashwini','Ashwini','अश्विनी नक्षत्र',1,1),
 (54,4,'bharani','Bharani','Bharani','भरणी नक्षत्र',2,1),
 (55,4,'krittika','Krittika','Krittika','कृत्तिका नक्षत्र',3,1),
@@ -36,7 +36,7 @@ INSERT INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort
 (78,4,'uttara-bhadrapada','Uttara Bhadrapada','Uttara Bhadrapada','उत्तर भाद्रपदा नक्षत्र',26,1),
 (79,4,'revati','Revati','Revati','रेवती नक्षत्र',27,1);
 
-INSERT INTO topic_content (topic_id, summary_np, summary_en, characteristics, effects, classical_reference, sanskrit_term, sanskrit_meaning) VALUES
+INSERT IGNORE INTO topic_content (topic_id, summary_np, summary_en, characteristics, effects, classical_reference, sanskrit_term, sanskrit_meaning) VALUES
 (53,'अश्विनी सत्ताउं नक्षत्रहरूमध्ये पहिलो हो र यो मेष राशिको ० डिग्रीदेखि १३ डिग्री २० सम्म फैलिएको छ। यसको स्वामी ग्रह केतु र देवता दिव्य जुडवा वैद्य अश्विनी कुमार हुन्। घोडाको सिर चिन्हले गति, ऊर्जा र तुरुन्तै सुरु गर्ने हिम्मतलाई जनाउँछ। यहाँ जन्मेका व्यक्ति छिटो हिँड्ने, बहुमुखी र स्वतन्त्र स्वभावका हुन्छन्। नयाँ कुरा सिक्ने र अरूलाई उपचार दिने प्रवृत्ति उनीहरूमा प्राकृतिक रूपमा पाइन्छ। केतुको प्रभावले भौतिक कुराभन्दा आध्यात्मिक जिज्ञासा बढी देखिन्छ। जीवनको सुरुवाती चरणमा धेरै उतारचढाव आउँदा पनि अन्ततः आफ्नो क्षेत्रमा स्थापित हुन्छन्। समग्रमा यो नक्षत्र उत्साह, सेवा र आत्मविश्वासको प्रतीक हो।','Ashwini is the first of the twenty seven nakshatras and it covers the opening thirteen degrees and twenty minutes of Aries. Ketu rules this star while the divine twin physicians called the Ashwini Kumaras serve as its deities. The horse head symbol points to speed, vitality and the urge to start things at once. People born here are usually quick, energetic and fond of their independence. A natural pull toward healing and service shapes most of their choices. The Ketu influence also turns their interest toward spiritual study more than material gain. Early life brings frequent changes, yet steady effort later carries them to success.',
 '१. छिटो र निर्णायक काम गर्ने क्षमता
 २. ऊर्जाले भरिएको तथा यात्राप्रति आकर्षण
@@ -362,7 +362,7 @@ INSERT INTO topic_content (topic_id, summary_np, summary_en, characteristics, ef
 ५. शिक्षा: भाषा, सञ्चार र आध्यात्मिक अध्ययनमा उत्कृष्टता',
 'Vedanga Jyotisha','रेवती','समृद्ध र पोषण दिने');
 
-INSERT INTO topic_remedies (id, topic_id, remedy_np, remedy_en, sort_order) VALUES
+INSERT IGNORE INTO topic_remedies (id, topic_id, remedy_np, remedy_en, sort_order) VALUES
 (34,53,'आइतबार गणेशजीलाई दुध र मोदक अर्पण गर्नुहोस् र सन्ध्यामा गणेश उपनिषदको पाठ गर्नुहोस्।','Offer milk and sweets to Lord Ganesha on Sunday and read the Upanishad in the evening.',1),
 (35,53,'शनिबार सेतो कम्बल वा कालो तिलको दान गर्नुहोस् र कुनै पनि यात्रा सुरु गर्नुअघि गणेशजीको स्मरण गर्नुहोस्।','Donate a white blanket or black sesame on Saturday and remember Lord Ganesha before starting any journey.',2),
 (36,54,'शुक्रबार सकुनमा सेतो फूल र चाउचाउ लक्ष्मी देवीलाई अर्पण गर्नुहोस्।','Offer white flowers and sweets to Goddess Lakshmi on Friday morning.',1),
@@ -417,5 +417,3 @@ INSERT INTO topic_remedies (id, topic_id, remedy_np, remedy_en, sort_order) VALU
 (85,78,'शनिबार गरिब व्यक्तिलाई भोजन गराई कपडा दान गर्नुहोस्।','Provide a meal to a poor person and donate clothes on Saturday.',2),
 (86,79,'बुधबार हरियो मुगको दान गर्नुहोस् र गायलाई हरियो चारा खुवाउनुहोस्।','Donate green gram on Wednesday and feed green fodder to a cow.',1),
 (87,79,'बुधबार विष्णुलाई सेतो दुध चढाउनुहोस् र यात्रु वा गरिबलाई भोजन गराउनुहोस्।','Pour white milk for Lord Vishnu on Wednesday and feed a traveller or a poor person.',2);
-;
-;

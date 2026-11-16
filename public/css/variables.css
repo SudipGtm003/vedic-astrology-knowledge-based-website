@@ -1,0 +1,40 @@
+/* variables.css - global CSS variables (:root): colors, fonts, radius, shadows */
+:root {
+  /* text — सबै कालो (#000) */
+  --brand: #000000;
+  --brand-dark: #000000;
+  --brand-mid: #000000;
+  --brand-soft: #f2f1ee; /* हल्का ivory hover/active bg */
+  --brand-line: #d6d4cf; /* subtle neutral border */
+
+  /* accent — पहिले सुनौलो, अब neutral (कालो/ivory) */
+  --accent: #000000;
+  --accent-dark: #000000;
+  --accent-soft: #f2f1ee;
+  --accent-line: #000000;
+
+  /* text/bg — कालो मुख्य, ivory सहायक */
+  --ink: #000000;
+  --ink-soft: #000000;
+  --ink-faint: #000000;
+  --paper: #f8f6f1;
+  --card: #ffffff;
+  --line: #e2e0db; /* subtle neutral border */
+
+  /* status — text कालो, bg ivory */
+  --ok: #000000;
+  --ok-soft: #f2f1ee;
+  --warn: #000000;
+  --warn-soft: #f2f1ee;
+  --err: #000000;
+  --err-soft: #f2f1ee;
+
+  --radius: 8px;
+  --radius-sm: 6px;
+  --shadow-1: 0 1px 2px rgba(37, 37, 37, .05);
+  --shadow-drop: 0 10px 26px rgba(37, 37, 37, .10);
+
+  --font: "Noto Serif Devanagari", "Kalimati", Georgia, "Times New Roman", serif;
+  --font-ui: "Noto Sans Devanagari", "Arial", system-ui, sans-serif;
+}
+

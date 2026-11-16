@@ -35,7 +35,7 @@ $footerLearn = [
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e(bilingual_value('फुटर पूर्वावलोकन', 'Footer preview')) ?> — <?= e(SITE_NAME) ?></title>
-<link rel="stylesheet" href="<?= e($base) ?>public/css/style.css?v=<?= e((string) @filemtime(__DIR__ . '/../../public/css/style.css')) ?>">
+<link rel="stylesheet" href="<?= e($base) ?>public/css/main.css?v=<?= e(css_version()) ?>">
 </head>
 <body data-lang="<?= e(current_lang()) ?>">
 <main class="container page-body">
@@ -52,7 +52,6 @@ $footerLearn = [
 
 <?php if (!$hideFooter): ?>
 <footer class="site-footer">
-  <img class="footer-watermark" src="<?= e($base) ?>public/img/om.png" alt="" aria-hidden="true">
   <div class="container footer-grid">
 
     <div class="footer-brand">

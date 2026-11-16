@@ -10,7 +10,7 @@
 
 USE vedic_astrology_learn;
 
-INSERT INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort_order, is_published) VALUES
+INSERT IGNORE INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort_order, is_published) VALUES
 (80,10,'manik','पद्मराग','Ruby','माणिक',1,1),
 (81,10,'moti','मुक्ता','Pearl','मोती',2,1),
 (82,10,'munga','प्रवाल','Red Coral','मुंगा',3,1),
@@ -22,7 +22,7 @@ INSERT INTO topics (id, category_id, slug, sanskrit_name, name_en, name_np, sort
 (88,10,'gomed','गोमेद','Hessonite','गोमेद',9,1),
 (89,10,'lahsuniya','वैदूर्य','Cats Eye','लहसुनीया',10,1);
 
-INSERT INTO topic_content (topic_id, summary_np, summary_en, characteristics, effects, classical_reference, sanskrit_term, sanskrit_meaning) VALUES
+INSERT IGNORE INTO topic_content (topic_id, summary_np, summary_en, characteristics, effects, classical_reference, sanskrit_term, sanskrit_meaning) VALUES
 (80,'माणिक नवरत्नमध्ये रत्नराज भनिने सूर्य ग्रहको प्रधान रत्न हो। संस्कृतमा यसलाई पद्मराग भनिन्छ, किनभने यसको गहिरो रातो रङले कमलजस्तो सुन्दर चमक दिन्छ। वैदिक ज्योतिषमा यसले जातकमा आत्मविश्वास, नेतृत्व क्षमता र शारीरिक ऊर्जा बढाउँछ भन्ने विश्वास गरिन्छ।',
 'Ruby is the chief stone of the Sun and is hailed as the king of gems. In Sanskrit it is called Padmaraga because its deep red colour recalls a blooming lotus. Vedic astrology uses it to build confidence, authority and vital energy.',
 '1. रङ: हल्का गुलाबीदेखि गाढा रातोसम्म, जसमा खोपडाको रगतझैँ गाढा रातोलाई सर्वोत्तम मानिन्छ

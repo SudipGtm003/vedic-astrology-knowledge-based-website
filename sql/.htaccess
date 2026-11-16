@@ -1,0 +1,3 @@
+# SQL seeds, schema and the installer are server-side files only.
+# Block all HTTP access so schema/seed data is never downloadable.
+Require all denied

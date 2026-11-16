@@ -16,7 +16,7 @@ In draw.io, place each group inside a rectangle labelled by section.
 | B. Content | `categories`, `topics`, `topic_content`, `topic_remedies`, `related_topics` |
 | C. Canonical entities | `grahas`, `bhavas`, `rashis` |
 | D. Combinations | `graha_bhava`, `graha_rashi` |
-| E. LMS | `courses`, `lessons`, `quizzes`, `enrollments`, `lesson_progress`, `quiz_attempts` |
+| E. LMS | `courses`, `lessons`, `enrollments`, `lesson_progress` |
 | F. Search & audit | `search_index`, `activity_log` |
 
 ---
@@ -40,13 +40,10 @@ erDiagram
     grahas       ||--o{ rashis         : "rules"
 
     courses      ||--o{ lessons        : "contains"
-    lessons      ||--o| quizzes        : "tests"
     users        ||--o{ enrollments    : "joins"
     courses      ||--o{ enrollments    : "has"
     users        ||--o{ lesson_progress: "tracks"
     lessons      ||--o{ lesson_progress: "tracked in"
-    users        ||--o{ quiz_attempts  : "attempts"
-    quizzes      ||--o{ quiz_attempts  : "answered in"
     users        ||--o{ activity_log   : "performs"
 ```
 
@@ -66,11 +63,9 @@ Write this straight into the "Relationships" section.
 | 6 | `grahas` N → N `rashis` | M:N | `graha_rashi` composite PK | `ON DELETE CASCADE` — **this is the combo engine** |
 | 7 | `grahas` 1 → N `rashis` | 1:N | `rashis.ruler_graha_id` | `ON DELETE SET NULL` — a sign can survive its ruler being removed |
 | 8 | `courses` 1 → N `lessons` | 1:N | `lessons.course_id` | `ON DELETE CASCADE` |
-| 9 | `lessons` 1 → 1 `quizzes` | 1:1 | `quizzes.lesson_id` (`UNIQUE`) | `ON DELETE CASCADE` |
-| 10 | `users` N → N `courses` | M:N | `enrollments` `UNIQUE(user_id, course_id)` | Prevents double-enrolment |
-| 11 | `users` N → N `lessons` | M:N | `lesson_progress` composite PK | Progress tracking |
-| 12 | `users` 1 → N `quiz_attempts` | 1:N | `quiz_attempts.user_id` | Attempt history |
-| 13 | `users` 1 → N `activity_log` | 1:N | `activity_log.user_id` | Audit trail |
+| 9 | `users` N → N `courses` | M:N | `enrollments` `UNIQUE(user_id, course_id)` | Prevents double-enrolment |
+| 10 | `users` N → N `lessons` | M:N | `lesson_progress` composite PK | Progress tracking |
+| 11 | `users` 1 → N `activity_log` | 1:N | `activity_log.user_id` | Audit trail |
 
 ---
 
@@ -83,7 +78,6 @@ This is the section examiners check. Argue each normal form explicitly.
 - Multi-valued data was **extracted** into child tables:
   - one topic's many remedies → `topic_remedies`
   - topic-to-topic links → `related_topics`
-  - quiz options → four separate columns `option_a`..`option_d`
   - `related_topics` is a genuine repeating group, not a comma-separated string.
 
 ### 2NF — No partial dependency

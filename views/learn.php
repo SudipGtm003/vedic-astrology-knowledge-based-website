@@ -222,12 +222,14 @@ require __DIR__ . '/../config/includes/header.php';
         <p class="muted"><?= e($card[1]) ?></p>
       </a>
     <?php endforeach; ?>
+    <a class="card card-link" href="<?= e($base) ?>views/naam-juraune.php">
+      <div class="card-title">नाम जोड्ने तरिका</div>
+      <p class="muted">स्वरसिद्धान्त अनुसार नाम जोड्ने विधि — जन्म नक्षत्र, राशि र नामाक्षर तालिका सहित।</p>
+    </a>
   </div>
 
-  <div class="page-head" style="margin-top:2.5rem">
-    <h2>पाठ्यक्रमहरू</h2>
-    <p class="muted">व्यवस्थित पाठ र क्विजसहितको पाठ्यक्रम।</p>
-  </div>
+  <h2 class="section-title mt-3"><span class="dot"></span>पाठ्यक्रमहरू</h2>
+  <p class="muted">व्यवस्थित पाठसहितको पाठ्यक्रम।</p>
 
   <?php if ($allCourses === []): ?>
     <div class="card"><p class="muted">अहिले कुनै पाठ्यक्रम उपलब्ध छैन।</p></div>
@@ -253,10 +255,10 @@ require __DIR__ . '/../config/includes/header.php';
 
 <div class="layout">
   <aside class="sidebar">
-    <h4><?= e(bilingual_value($course['title_np'], $course['title_en'])) ?></h4>
+    <h2><?= e(bilingual_value($course['title_np'], $course['title_en'])) ?></h2>
 
     <?php if ($enrolled): ?>
-      <p class="muted" style="margin-bottom:.5rem"><?= (int) $stats['done'] ?>/<?= (int) $stats['total'] ?> पाठ पूरा</p>
+      <p class="muted mb-half"><?= (int) $stats['done'] ?>/<?= (int) $stats['total'] ?> पाठ पूरा</p>
       <div class="progress-bar"><span style="width:<?= (int) $stats['percent'] ?>%"></span></div>
     <?php endif; ?>
 
@@ -272,7 +274,7 @@ require __DIR__ . '/../config/includes/header.php';
       <?php endforeach; ?>
     </ul>
 
-    <p style="margin-top:1rem"><a href="<?= e($base) ?>views/learn.php" class="btn btn-ghost btn-sm">← सबै पाठ्यक्रम</a></p>
+    <p class="mt-1"><a href="<?= e($base) ?>views/learn.php" class="btn btn-ghost btn-sm">← सबै पाठ्यक्रम</a></p>
   </aside>
 
   <div class="content">
@@ -289,7 +291,7 @@ require __DIR__ . '/../config/includes/header.php';
       </div>
 
       <?php if (trim((string) $course['description'])): ?>
-        <div class="card" style="margin-bottom:1rem">
+        <div class="card mb-1">
           <?= bi_paragraphs($course['description'], false) ?>
         </div>
       <?php endif; ?>
@@ -300,7 +302,7 @@ require __DIR__ . '/../config/includes/header.php';
           <?php foreach ($lessons as $i => $l): ?>
             <a class="card card-link" href="?course=<?= e($course['slug']) ?>&lesson=<?= e($l['slug']) ?>">
               <div class="card-index"><?= $i + 1 ?></div>
-              <div class="card-title" style="font-size:1rem"><?= e(bilingual_value($l['title_np'], $l['title_en'])) ?></div>
+              <div class="card-title card-title-sm"><?= e(bilingual_value($l['title_np'], $l['title_en'])) ?></div>
               <?php if (!empty($l['is_completed'])): ?><span class="badge badge-on">पूरा भयो</span><?php endif; ?>
             </a>
           <?php endforeach; ?>
@@ -318,7 +320,7 @@ require __DIR__ . '/../config/includes/header.php';
         <h1><?= e(bilingual_value($lesson['title_np'], $lesson['title_en'])) ?></h1>
       </div>
 
-      <div class="card" style="margin-bottom:1rem">
+      <div class="card mb-1">
         <?= lesson_body(bilingual_value($lesson['content_np'], $lesson['content_en'])) ?>
       </div>
 
@@ -328,12 +330,11 @@ require __DIR__ . '/../config/includes/header.php';
             [':u' => (int) $userId, ':l' => (int) $lesson['id']]
         );
         $isDone   = $progress !== null && (int) $progress['is_completed'] === 1;
-        $quiz     = fetch_one('SELECT id FROM quizzes WHERE lesson_id = :l', [':l' => (int) $lesson['id']]);
         $next     = next_lesson($lessons, (int) $lesson['id']);
       ?>
 
-      <div class="card" style="margin-bottom:1rem">
-        <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center">
+      <div class="card mb-1">
+        <div class="actions-row">
           <?php if ($userId !== null && !$isDone): ?>
             <form method="post" action="">
               <?= csrf_field() ?>
@@ -344,10 +345,6 @@ require __DIR__ . '/../config/includes/header.php';
             </form>
           <?php elseif ($isDone): ?>
             <span class="badge badge-on">यो पाठ पूरा भयो</span>
-          <?php endif; ?>
-
-          <?php if ($quiz !== null): ?>
-            <a class="btn btn-ghost" href="<?= e($base) ?>views/quiz.php?course=<?= e($course['slug']) ?>&lesson=<?= e($lesson['slug']) ?>">क्विज दिनुहोस्</a>
           <?php endif; ?>
 
           <?php if ($next !== null): ?>

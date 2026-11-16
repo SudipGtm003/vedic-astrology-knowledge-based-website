@@ -22,6 +22,8 @@ CREATE TABLE users (
     email         VARCHAR(150)  NOT NULL,
     phone_np      VARCHAR(20)   DEFAULT NULL,
     password_hash VARCHAR(255)  NOT NULL,
+    otp_hash      VARCHAR(255)  DEFAULT NULL,   -- password-reset OTP (forgot.php)
+    otp_expires_at DATETIME     DEFAULT NULL,
     role          ENUM('student','admin') NOT NULL DEFAULT 'student',
     is_active     TINYINT(1)    NOT NULL DEFAULT 1,
     created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -178,7 +180,7 @@ CREATE TABLE graha_bhava (
     career_indication      MEDIUMTEXT DEFAULT NULL,
     financial_indication   MEDIUMTEXT DEFAULT NULL,
     relationship_indication MEDIUMTEXT DEFAULT NULL,
-    classical_interpretation TEXT      DEFAULT NULL,
+    classical_interpretation MEDIUMTEXT DEFAULT NULL,
     sanskrit_reference     VARCHAR(255)   DEFAULT NULL,
     remedies               MEDIUMTEXT     DEFAULT NULL,
 
@@ -200,7 +202,7 @@ CREATE TABLE graha_rashi (
     career_indication       MEDIUMTEXT DEFAULT NULL,
     financial_indication    MEDIUMTEXT DEFAULT NULL,
     relationship_indication MEDIUMTEXT DEFAULT NULL,
-    classical_interpretation TEXT      DEFAULT NULL,
+    classical_interpretation MEDIUMTEXT DEFAULT NULL,
     sanskrit_reference      VARCHAR(255)   DEFAULT NULL,
     remedies                MEDIUMTEXT     DEFAULT NULL,
 
@@ -213,7 +215,7 @@ CREATE TABLE graha_rashi (
 ) ENGINE=InnoDB;
 
 -- ============================================================================
--- SECTION 5 : LMS  (courses, lessons, quiz, progress)
+-- SECTION 5 : LMS  (courses, lessons, progress)
 -- ============================================================================
 
 CREATE TABLE courses (
@@ -222,7 +224,7 @@ CREATE TABLE courses (
     title_np      VARCHAR(200) NOT NULL,
     title_en      VARCHAR(200) DEFAULT NULL,
     description   TEXT         DEFAULT NULL,
-    is_published  TINYINT(1)   NOT NULL DEFAULT 0,
+    is_published  TINYINT(1)   NOT NULL DEFAULT 1,
     created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     UNIQUE KEY uq_courses_slug (slug)
@@ -245,24 +247,6 @@ CREATE TABLE lessons (
         REFERENCES courses(id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 1 quiz = 1 question (single-question quizzes keep attempt logic trivial)
-CREATE TABLE quizzes (
-    id            SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    lesson_id     SMALLINT UNSIGNED NOT NULL,
-    question_np   VARCHAR(500)     NOT NULL,
-    question_en   VARCHAR(500)     DEFAULT NULL,
-    option_a      VARCHAR(255)     NOT NULL,
-    option_b      VARCHAR(255)     NOT NULL,
-    option_c      VARCHAR(255)     NOT NULL,
-    option_d      VARCHAR(255)     NOT NULL,
-    correct_option ENUM('a','b','c','d') NOT NULL,
-    explanation_np TEXT            DEFAULT NULL,
-
-    UNIQUE KEY uq_quiz_lesson (lesson_id),
-    CONSTRAINT fk_quiz_lesson FOREIGN KEY (lesson_id)
-        REFERENCES lessons(id) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB;
-
 CREATE TABLE enrollments (
     id           SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id      INT UNSIGNED      NOT NULL,
@@ -271,6 +255,7 @@ CREATE TABLE enrollments (
     completed_at TIMESTAMP     NULL DEFAULT NULL,
 
     UNIQUE KEY uq_enroll (user_id, course_id),
+    KEY idx_enroll_course (course_id),
     CONSTRAINT fk_enroll_user FOREIGN KEY (user_id)
         REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_enroll_course FOREIGN KEY (course_id)
@@ -284,25 +269,11 @@ CREATE TABLE lesson_progress (
     completed_at TIMESTAMP    NULL DEFAULT NULL,
 
     PRIMARY KEY (user_id, lesson_id),
+    KEY idx_progress_lesson (lesson_id),
     CONSTRAINT fk_progress_user FOREIGN KEY (user_id)
         REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_progress_lesson FOREIGN KEY (lesson_id)
         REFERENCES lessons(id) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB;
-
-CREATE TABLE quiz_attempts (
-    id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id         INT UNSIGNED      NOT NULL,
-    quiz_id         SMALLINT UNSIGNED NOT NULL,
-    selected_option ENUM('a','b','c','d') NOT NULL,
-    is_correct      TINYINT(1)   NOT NULL DEFAULT 0,
-    attempted_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    KEY idx_attempt_user (user_id),
-    CONSTRAINT fk_attempt_user FOREIGN KEY (user_id)
-        REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT fk_attempt_quiz FOREIGN KEY (quiz_id)
-        REFERENCES quizzes(id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
 -- ============================================================================
@@ -363,6 +334,90 @@ CREATE TABLE activity_log (
     KEY idx_log_date (created_at),
     CONSTRAINT fk_log_user FOREIGN KEY (user_id)
         REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+-- ============================================================================
+-- SECTION 9 : COMBINATION KNOWLEDGE BASE  (lookup tables for combo_data.php)
+--  Reference data behind the "Combination Analysis" tool. These carry no
+--  foreign keys by design: each is a self-contained glossary keyed by its
+--  own id (or a natural key), so it can be truncated and reloaded at any
+--  time without touching the core schema.
+--  DDL mirrors the live database so combo_data.php works on a fresh install.
+-- ============================================================================
+
+CREATE TABLE combo_bhavas (
+    id            INT          NOT NULL,
+    name          VARCHAR(120) NOT NULL,
+    english       VARCHAR(60)  NOT NULL,
+    signification VARCHAR(255) NOT NULL,
+    category      VARCHAR(80)  NOT NULL,
+    bhavesh_label VARCHAR(60)  NOT NULL DEFAULT '',
+
+    PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
+CREATE TABLE combo_rashis (
+    id      INT          NOT NULL,
+    name    VARCHAR(120) NOT NULL,
+    lord    VARCHAR(60)  NOT NULL,
+    element VARCHAR(60)  NOT NULL,
+    nature  VARCHAR(60)  NOT NULL,
+    symbol  VARCHAR(80)  NOT NULL,
+
+    PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
+CREATE TABLE combo_grahas (
+    id          INT          NOT NULL,
+    name        VARCHAR(120) NOT NULL,
+    nature      VARCHAR(80)  NOT NULL,
+    role        VARCHAR(80)  NOT NULL,
+    shloka      TEXT         NOT NULL,
+    translation TEXT         NOT NULL,
+
+    PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
+CREATE TABLE combo_relations (
+    graha_id INT         NOT NULL,
+    rashi_id INT         NOT NULL,
+    rel      VARCHAR(60) NOT NULL,
+    strength VARCHAR(60) NOT NULL,
+
+    PRIMARY KEY (graha_id, rashi_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE combo_texts (
+    text_key VARCHAR(40) NOT NULL,
+    body     TEXT        NOT NULL,
+
+    PRIMARY KEY (text_key)
+) ENGINE=InnoDB;
+
+CREATE TABLE combo_group_texts (
+    group_key VARCHAR(20) NOT NULL,
+    body      TEXT        NOT NULL,
+
+    PRIMARY KEY (group_key)
+) ENGINE=InnoDB;
+
+CREATE TABLE combo_graha_fal (
+    graha_id   INT         NOT NULL,
+    kind       VARCHAR(20) NOT NULL,
+    sort_order INT         NOT NULL,
+    item       TEXT        NOT NULL,
+
+    PRIMARY KEY (graha_id, kind, sort_order)
+) ENGINE=InnoDB;
+
+CREATE TABLE combo_bhavesh_fal (
+    id         INT  NOT NULL,
+    shloka     TEXT NOT NULL,
+    shloka_no  INT  NOT NULL,
+    meaning    TEXT NOT NULL,
+    commentary TEXT NOT NULL,
+
+    PRIMARY KEY (id)
 ) ENGINE=InnoDB;
 
 -- ============================================================================

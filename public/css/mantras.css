@@ -1,0 +1,63 @@
+/* mantras.css - mantra page: toolbar, groups, detail blocks */
+
+
+.mantra-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.mantra-toolbar input { max-width: 340px; }
+.mantra-toolbar .muted { white-space: nowrap; font-size: .875rem; }
+
+.mantra-group + .mantra-group { margin-top: .25rem; }
+
+.mantra-badge {
+  display: inline-block;
+  padding: .05rem .55rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--accent-dark);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.mantra-detail { text-align: center; padding: 1.75rem 1.25rem; }
+.mantra-detail-art { margin: 0 auto .6rem; }
+.mantra-detail-art img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  margin: 0 auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  box-shadow: var(--shadow-1);
+  padding: 8px;
+}
+.mantra-block + .mantra-block {
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px dashed var(--line);
+}
+.mantra-label {
+  font-family: var(--font);
+  font-size: 1.02rem;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-line);
+  border-radius: 999px;
+  display: inline-block;
+  padding: .1rem .95rem;
+  margin: 0 0 .9rem;
+}
+.mantra-lines p {
+  font-family: var(--font);
+  font-size: 1.2rem;
+  line-height: 2;
+  margin: 0 0 .35rem;
+  color: var(--ink);
+}
+.mantra-lines p:last-child { margin-bottom: 0; }

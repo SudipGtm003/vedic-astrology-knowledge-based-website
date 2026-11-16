@@ -30,7 +30,7 @@ require __DIR__ . '/../config/includes/header.php';
   <aside class="sidebar">
     <h2><?= e(bilingual_value('यस पृष्ठमा', 'On this page')) ?></h2>
     <input id="sidebar-filter" type="search" placeholder="<?= e(bilingual_value('खोज्नुहोस्…', 'Filter…')) ?>"
-           aria-label="<?= e(bilingual_value('खोज्नुहोस्', 'Filter')) ?>" style="margin-bottom:.6rem">
+           aria-label="<?= e(bilingual_value('खोज्नुहोस्', 'Filter')) ?>">
     <ul>
       <?php foreach ($sections as [$id, $np, $en]): ?>
         <li data-filter-item><a href="#<?= e($id) ?>"><?= e(bilingual_value($np, $en)) ?></a></li>
@@ -39,7 +39,7 @@ require __DIR__ . '/../config/includes/header.php';
   </aside>
 
   <div>
-    <section id="introduction" class="card" style="margin-bottom:1.25rem">
+    <section id="introduction" class="card mb-2">
       <h2><?= e(bilingual_value('परिचय', 'Introduction')) ?></h2>
       <?= bilingual(
           'वैदिक ज्योतिष (ज्योतिष शास्त्र) प्राचीन भारतीय ज्ञान परम्पराको एक शाखा हो जसले ग्रह, राशि, भाव र नक्षत्रको अध्ययन गर्छ। नेपालमा यो ज्ञान जन्म, विवाह, व्रतबन्ध र शुभ कार्यका समय निर्धारणसँग जोडिएको छ। यहाँ हामी यसलाई एउटा शैक्षिक विषयको रूपमा हेर्छौं — भविष्यवाणीको साधन होइन, अध्ययनको विषय।',
@@ -51,7 +51,7 @@ require __DIR__ . '/../config/includes/header.php';
       ) ?>
     </section>
 
-    <section id="basic-concepts" class="card" style="margin-bottom:1.25rem">
+    <section id="basic-concepts" class="card mb-2">
       <h2><?= e(bilingual_value('आधारभूत अवधारणा', 'Basic Concepts')) ?></h2>
       <?= bilingual(
           'ज्योतिषका चारवटा स्तम्भहरू छन्। ग्रह भनेको सूर्य, चन्द्र र पाँच ग्रहहरूसहित नौ कलात्मक बिन्दु हुन्। राशि भनेको आकाशको १२ भाग, जसमा ग्रहहरू स्थान लिन्छन्। भाव भनेको जन्मकुण्डलीका १२ खण्ड जसले जीवनका विभिन्न पक्षलाई देखाउँछ। नक्षत्र भनेको चन्द्रको चालमा आधारित २७ खण्ड हुन्।',
@@ -61,13 +61,13 @@ require __DIR__ . '/../config/includes/header.php';
           'यी चारवटै कुरा मिएर एउटा कुण्डली बन्छ। त्यसैले कुण्डली पढ्नु भनेको यी आधारभूत इकाईहरूलाई बुझ्नु हो।',
           'These four elements together form a birth chart. Reading a chart therefore begins with understanding these basic units.'
       ) ?>
-      <p style="margin-top:1rem">
+      <p class="mt-1">
         <a class="btn btn-ghost btn-sm" href="<?= e($base) ?>views/topic.php?category=graha"><?= e(bilingual_value('ग्रह हेर्नुहोस्', 'Browse Grahas')) ?></a>
         <a class="btn btn-ghost btn-sm" href="<?= e($base) ?>views/topic.php?category=bhava"><?= e(bilingual_value('भाव हेर्नुहोस्', 'Browse Bhavas')) ?></a>
       </p>
     </section>
 
-    <section id="fundamentals" class="card" style="margin-bottom:1.25rem">
+    <section id="fundamentals" class="card mb-2">
       <h2><?= e(bilingual_value('ज्योतिषको आधार', 'Astrology Fundamentals')) ?></h2>
       <?= bilingual(
           'कुण्डली बनाउन सबैभन्दा पहिले लग्न निर्धारण गरिन्छ — जन्मको समय र स्थानअनुसार पूर्व आकाशमा उठिएको राशि। लग्नदेखि पहिलो भाव सुरु हुन्छ र घडीको दिशामा बाह्र भाव गणना हुन्छन्।',
@@ -77,7 +77,7 @@ require __DIR__ . '/../config/includes/header.php';
           'त्यसपछि ग्रहहरूलाई भाव र राशिमा राखेर तिनका सम्बन्ध, दृष्टि र योगहरू विश्लेषण गरिन्छ। संयोजन विश्लेषण यही क्रमको सरलीकृत रूप हो — ग्रह र भाव वा ग्रह र राशिको सम्बन्ध एकैसाथ हेर्ने सुविधा।',
           'Grahas are then placed into houses and signs, and their relationships, aspects and yogas are analysed. Combination Analysis is a simplified form of the same process — it lets you inspect a graha against a bhava, or a graha against a rashi, in one step.'
       ) ?>
-      <p style="margin-top:1rem">
+      <p class="mt-1">
         <a class="btn btn-primary btn-sm" href="<?= e($base) ?>views/combo.php"><?= e(bilingual_value('संयोजन विश्लेषण खोल्नुहोस्', 'Open Combination Analysis')) ?></a>
       </p>
     </section>
@@ -88,10 +88,10 @@ require __DIR__ . '/../config/includes/header.php';
         <li><?= e(bilingual_value('१. ग्रह, राशि र भावको परिचय पढ्नुहोस्।', '1. Read the introduction to grahas, rashis and bhavas.')) ?></li>
         <li><?= e(bilingual_value('२. २७ नक्षत्र र पञ्चाङ्गका अंगहरू बुझ्नुहोस्।', '2. Learn the 27 nakshatras and the parts of the panchanga.')) ?></li>
         <li><?= e(bilingual_value('३. संयोजन विश्लेषणबाट ग्रह–भाव सम्बन्ध अभ्यास गर्नुहोस्।', '3. Practise graha–bhava relations with Combination Analysis.')) ?></li>
-        <li><?= e(bilingual_value('४. पाठ्यक्रम लिएर पाठ र क्विज पूरा गर्नुहोस्।', '4. Enrol in a course and complete the lessons and quizzes.')) ?></li>
+        <li><?= e(bilingual_value('४. पाठ्यक्रम लिएर सबै पाठहरू पूरा गर्नुहोस्।', '4. Enrol in a course and complete the lessons.')) ?></li>
         <li><?= e(bilingual_value('५. सिकेका विषयहरू नियमित रूपमा पुनरावलोकन गर्नुहोस्।', '5. Revisit the topics you have learned regularly.')) ?></li>
       </ul>
-      <p style="margin-top:1rem">
+      <p class="mt-1">
         <a class="btn btn-primary" href="<?= e($base) ?>views/learn.php"><?= e(bilingual_value('पाठ्यक्रमहरू हेर्नुहोस्', 'Browse Courses')) ?></a>
       </p>
     </section>

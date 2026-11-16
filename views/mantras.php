@@ -144,8 +144,8 @@ require __DIR__ . '/../config/includes/header.php';
 <?php elseif ($slug !== ''): ?>
 
   <?php if ((string) $detail['intro_np'] !== ''): ?>
-    <div class="card" style="margin-bottom:1.25rem">
-      <p class="muted" style="margin:0"><?= e($detail['intro_np']) ?></p>
+    <div class="card mb-2">
+      <p class="muted mb-0"><?= e($detail['intro_np']) ?></p>
     </div>
   <?php endif; ?>
 
@@ -182,19 +182,19 @@ require __DIR__ . '/../config/includes/header.php';
   </div>
 
   <?php if ((int) $detail['is_new'] === 1): ?>
-    <p class="muted small" style="margin-top:.9rem">नयाँ मन्त्र — हाम्रो आफ्नै संकलनबाट थपिएको।</p>
+    <p class="muted small mt-1">नयाँ मन्त्र — हाम्रो आफ्नै संकलनबाट थपिएको।</p>
   <?php endif; ?>
 
-  <p style="margin-top:1rem">
+  <p class="mt-1">
     <a class="btn btn-ghost" href="<?= e($base) ?>views/mantras.php?cat=<?= e((string) $detail['cat_code']) ?>">◀ <?= e(bilingual_value('श्रेणीमा फर्कनुहोस्', 'Back to category')) ?></a>
     <a class="btn btn-ghost" href="<?= e($base) ?>views/mantras.php"><?= e(bilingual_value('मन्त्र संग्रह', 'Mantra Collection')) ?></a>
   </p>
 
 <?php elseif ($cat === ''): ?>
 
-  <section style="margin-bottom:1.75rem">
+  <section class="mb-3">
     <h2 class="section-title"><span class="dot"></span><?= e(bilingual_value('नयाँ मन्त्र', 'New Mantras')) ?></h2>
-    <p class="muted" style="margin-top:-.4rem">
+    <p class="muted">
       <?= e(bilingual_value('संग्रहमा नयाँ थपिएका मन्त्रहरू।', 'Recently added mantras in the collection.')) ?>
     </p>
 
