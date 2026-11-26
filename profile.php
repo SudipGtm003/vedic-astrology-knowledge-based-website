@@ -16,8 +16,10 @@ $user = fetch_one(
 );
 
 if ($user === null) {
+    // Send the message straight to login.php: bouncing through logout.php
+    // would destroy the session and lose the flash before it is displayed.
     flash('error', 'Account not found.');
-    redirect($base . 'logout.php');
+    redirect($base . 'login.php');
 }
 
 $enrolments = fetch_all(

@@ -8,7 +8,22 @@ require_once __DIR__ . '/../config/includes/course.php';
 
 function lesson_links(string $escaped): string
 {
-    return preg_replace('/\[([^\]]+)\]\(([^()\s]+)\)/', '<a href="$2">$1</a>', $escaped) ?? $escaped;
+    // Markdown-style [text](url) → <a>. The content is already HTML-escaped
+    // by e() at the call sites; only the URL scheme needs a safety check so
+    // javascript:/data:/vbscript: links can never be emitted.
+    return preg_replace_callback(
+        '/\[([^\]]+)\]\(([^()\s]+)\)/',
+        static function (array $m): string {
+            $scheme = strtolower((string) parse_url($m[2], PHP_URL_SCHEME));
+
+            if ($scheme !== '' && !in_array($scheme, ['http', 'https', 'mailto'], true)) {
+                return $m[0];
+            }
+
+            return '<a href="' . $m[2] . '">' . $m[1] . '</a>';
+        },
+        $escaped
+    ) ?? $escaped;
 }
 
 function lesson_table(array $rows): string
@@ -111,6 +126,18 @@ if (is_post()) {
             redirect($base . 'views/learn.php');
         }
 
+        // Ownership check: the lesson must belong to the posted course (and
+        // be published) — otherwise any lesson_id could be marked complete
+        // from an unrelated course page.
+        $lessonRow = fetch_one(
+            'SELECT slug FROM lessons WHERE id = :id AND course_id = :c AND is_published = 1',
+            [':id' => $lesson, ':c' => (int) $course['id']]
+        );
+
+        if ($lessonRow === null) {
+            redirect($base . 'views/learn.php?course=' . $course['slug']);
+        }
+
         execute(
             'INSERT INTO lesson_progress (user_id, lesson_id, is_completed, completed_at)
              VALUES (:u, :l, 1, NOW())
@@ -122,12 +149,7 @@ if (is_post()) {
 
         flash('success', 'पाठ पूरा भयो।');
 
-        $lessonRow = fetch_one('SELECT slug FROM lessons WHERE id = :id', [':id' => $lesson]);
-
-        redirect(
-            $base . 'views/learn.php?course=' . $course['slug']
-            . ($lessonRow !== null ? '&lesson=' . $lessonRow['slug'] : '')
-        );
+        redirect($base . 'views/learn.php?course=' . $course['slug'] . '&lesson=' . $lessonRow['slug']);
     }
 }
 
@@ -158,25 +180,21 @@ if ($course !== null) {
 }
 
 if ($mode !== 'catalog' && $course === null) {
-    http_response_code(404);
-    $pageTitle = 'पाठ्यक्रम फेला परेन';
-    require __DIR__ . '/../config/includes/header.php';
-    echo '<div class="page-head"><h1>४०४ — पाठ्यक्रम फेला परेन</h1>
-          <p class="muted">तपाईंले खोजेको पाठ्यक्रम हाम्रो डाटाबेसमा छैन।</p>
-          <p><a class="btn btn-primary" href="' . e($base) . 'views/learn.php">सबै पाठ्यक्रम हेर्नुहोस्</a></p></div>';
-    require __DIR__ . '/../config/includes/footer.php';
-    exit;
+    render_404(
+        'पाठ्यक्रम फेला परेन',
+        'तपाईंले खोजेको पाठ्यक्रम हाम्रो डाटाबेसमा छैन।',
+        $base . 'views/learn.php',
+        'सबै पाठ्यक्रम हेर्नुहोस्'
+    );
 }
 
 if ($mode === 'lesson' && $lesson === null) {
-    http_response_code(404);
-    $pageTitle = 'पाठ फेला परेन';
-    require __DIR__ . '/../config/includes/header.php';
-    echo '<div class="page-head"><h1>४०४ — पाठ फेला परेन</h1>
-          <p class="muted">तपाईंले खोजेको पाठ उपलब्ध छैन।</p>
-          <p><a class="btn btn-primary" href="' . e($base) . 'views/learn.php?course=' . e($courseSlug) . '">पाठ्यक्रममा फर्कनुहोस्</a></p></div>';
-    require __DIR__ . '/../config/includes/footer.php';
-    exit;
+    render_404(
+        'पाठ फेला परेन',
+        'तपाईंले खोजेको पाठ उपलब्ध छैन।',
+        $base . 'views/learn.php?course=' . $courseSlug,
+        'पाठ्यक्रममा फर्कनुहोस्'
+    );
 }
 
 if ($mode === 'lesson') {

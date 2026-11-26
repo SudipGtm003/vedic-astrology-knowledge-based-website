@@ -5,8 +5,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/includes/auth.php';
 require_once __DIR__ . '/../config/includes/lang.php';
 
-$base = base_path();
-
 $pageTitle = 'नाम जोड्ने तरिका';
 require __DIR__ . '/../config/includes/header.php';
 ?>

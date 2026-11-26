@@ -84,14 +84,12 @@ if ($mode === 'listing') {
     $category = fetch_one('SELECT id, code, name_np, name_en FROM categories WHERE code = :c', [':c' => $code]);
 
     if ($category === null) {
-        http_response_code(404);
-        $pageTitle = 'श्रेणी फेला परेन';
-        require __DIR__ . '/../config/includes/header.php';
-        echo '<div class="page-head"><h1>४०४ — श्रेणी फेला परेन</h1>
-              <p class="muted">तपाईंले खोजेको श्रेणी हाम्रो डाटाबेसमा छैन।</p>
-              <p><a class="btn btn-primary" href="learn.php">गृह पृष्ठमा फर्कनुहोस्</a></p></div>';
-        require __DIR__ . '/../config/includes/footer.php';
-        exit;
+        render_404(
+            'श्रेणी फेला परेन',
+            'तपाईंले खोजेको श्रेणी हाम्रो डाटाबेसमा छैन।',
+            'learn.php',
+            'गृह पृष्ठमा फर्कनुहोस्'
+        );
     }
 
     $listing = fetch_all(
@@ -117,14 +115,12 @@ if ($mode === 'listing') {
     );
 
     if ($row === null) {
-        http_response_code(404);
-        $pageTitle = 'विषय फेला परेन';
-        require __DIR__ . '/../config/includes/header.php';
-        echo '<div class="page-head"><h1>४०४ — विषय फेला परेन</h1>
-              <p class="muted">तपाईंले खोजेको विषय हाम्रो डाटाबेसमा छैन।</p>
-              <p><a class="btn btn-primary" href="learn.php">गृह पृष्ठमा फर्कनुहोस्</a></p></div>';
-        require __DIR__ . '/../config/includes/footer.php';
-        exit;
+        render_404(
+            'विषय फेला परेन',
+            'तपाईंले खोजेको विषय हाम्रो डाटाबेसमा छैन।',
+            'learn.php',
+            'गृह पृष्ठमा फर्कनुहोस्'
+        );
     }
 
     $topic        = $row;

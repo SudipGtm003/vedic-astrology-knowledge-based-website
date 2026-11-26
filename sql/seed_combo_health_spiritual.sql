@@ -11,7 +11,7 @@ SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS
                AND COLUMN_NAME = 'health_indication');
 SET @sql := IF(@col = 0,
     'ALTER TABLE graha_bhava_rashi ADD COLUMN health_indication MEDIUMTEXT NULL AFTER relationship_indication',
-    'SELECT 1');
+    'DO 0');   -- no-op, keeps install output clean
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS
@@ -19,7 +19,7 @@ SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS
                AND COLUMN_NAME = 'spiritual_indication');
 SET @sql := IF(@col = 0,
     'ALTER TABLE graha_bhava_rashi ADD COLUMN spiritual_indication MEDIUMTEXT NULL AFTER health_indication',
-    'SELECT 1');
+    'DO 0');   -- no-op, keeps install output clean
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 UPDATE graha_bhava_rashi t

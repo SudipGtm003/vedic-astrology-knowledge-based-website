@@ -1,11 +1,11 @@
 /* responsive.css - ALL @media rules (mobile / tablet / desktop / print / reduced-motion), original document order */
 @media (min-width: 1121px) {
   .header-inner { min-height: 60px; padding-block: 0; gap: .5rem; }
-  .main-nav { align-self: stretch; align-items: stretch; gap: 0; }
+  .main-nav { align-self: stretch; align-items: stretch; gap: .5rem; }
   .nav-item { display: flex; align-items: center; }
   .nav-link {
     height: 100%;
-    padding-inline: .6rem;
+    padding-inline: .8rem;
     font-size: .9rem;
     font-weight: 500;
     border-bottom-width: 2px; /* active को underline bar कायम राख्न */
@@ -163,7 +163,7 @@
   .nav-link {
     width: 100%;
     justify-content: space-between;
-    padding: .65rem .25rem;
+    padding: .65rem .5rem;
     border-bottom: 1px solid var(--line);
     font-size: .95rem;
   }

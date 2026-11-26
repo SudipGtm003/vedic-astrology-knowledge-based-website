@@ -193,16 +193,23 @@ function run_search(string $query, int $limit = 30): array
         if ($terms !== []) {
             $booleanExpr = implode(' ', $terms);
 
-            $results = fetch_all(
-                "SELECT entity_type, entity_id, title, url,
-                        MATCH(title, body_np, body_en) AGAINST(:q1 IN BOOLEAN MODE) AS score,
-                        SUBSTRING(REPLACE(REPLACE(body_np, CHAR(10), ' '), CHAR(13), ' '), 1, 180) AS snippet
-                 FROM search_index
-                 WHERE MATCH(title, body_np, body_en) AGAINST(:q2 IN BOOLEAN MODE)
-                 ORDER BY score DESC
-                 LIMIT $limit",
-                [':q1' => $booleanExpr, ':q2' => $booleanExpr]
-            );
+            try {
+                $results = fetch_all(
+                    "SELECT entity_type, entity_id, title, url,
+                            MATCH(title, body_np, body_en) AGAINST(:q1 IN BOOLEAN MODE) AS score,
+                            SUBSTRING(REPLACE(REPLACE(body_np, CHAR(10), ' '), CHAR(13), ' '), 1, 180) AS snippet
+                     FROM search_index
+                     WHERE MATCH(title, body_np, body_en) AGAINST(:q2 IN BOOLEAN MODE)
+                     ORDER BY score DESC
+                     LIMIT " . (int) $limit,
+                    [':q1' => $booleanExpr, ':q2' => $booleanExpr]
+                );
+            } catch (Throwable $e) {
+                // FULLTEXT unavailable (missing index / table) — fall through
+                // to the LIKE search below instead of failing the page.
+                error_log('run_search fulltext: ' . $e->getMessage());
+                $results = [];
+            }
 
             if ($results !== []) {
                 return $results;
@@ -212,15 +219,20 @@ function run_search(string $query, int $limit = 30): array
 
     $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $query) . '%';
 
-    return fetch_all(
-        "SELECT entity_type, entity_id, title, url, 0 AS score,
-                SUBSTRING(REPLACE(REPLACE(body_np, CHAR(10), ' '), CHAR(13), ' '), 1, 180) AS snippet
-         FROM search_index
-         WHERE title LIKE :a OR body_np LIKE :b OR body_en LIKE :c
-         ORDER BY title
-         LIMIT $limit",
-        [':a' => $like, ':b' => $like, ':c' => $like]
-    );
+    try {
+        return fetch_all(
+            "SELECT entity_type, entity_id, title, url, 0 AS score,
+                    SUBSTRING(REPLACE(REPLACE(body_np, CHAR(10), ' '), CHAR(13), ' '), 1, 180) AS snippet
+             FROM search_index
+             WHERE title LIKE :a OR body_np LIKE :b OR body_en LIKE :c
+             ORDER BY title
+             LIMIT " . (int) $limit,
+            [':a' => $like, ':b' => $like, ':c' => $like]
+        );
+    } catch (Throwable $e) {
+        error_log('run_search like: ' . $e->getMessage());
+        return [];
+    }
 }
 
 function search_label(string $type): string

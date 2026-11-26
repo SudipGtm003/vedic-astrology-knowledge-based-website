@@ -17,17 +17,34 @@ if (is_post()) {
     $email    = post('email');
     $password = post('password');
 
-    if ($email === '' || $password === '') {
+    // Session-based login throttling: 5 consecutive failures lock the form
+    // for 5 minutes (server-side counter; resets on success).
+    $fails     = (int) ($_SESSION['login_fails'] ?? 0);
+    $lockUntil = (int) ($_SESSION['login_lock_until'] ?? 0);
+
+    if ($lockUntil > time()) {
+        $error = 'धेरै गलत प्रयास भयो। ' . (int) ceil(($lockUntil - time()) / 60)
+            . ' मिनेटपछि पुनः प्रयास गर्नुहोस्।';
+    } elseif ($email === '' || $password === '') {
         $error = 'Email and password are both required.';
     } else {
         $result = attempt_login($email, $password);
 
         if ($result['ok']) {
+            unset($_SESSION['login_fails'], $_SESSION['login_lock_until']);
             flash('success', 'स्वागत छ, ' . $result['user']['name'] . '!');
             redirect(home_link_for_role());
         }
 
-        $error = $result['error'];
+        $fails++;
+        $_SESSION['login_fails'] = $fails;
+
+        if ($fails >= 5) {
+            $_SESSION['login_lock_until'] = time() + 300;
+            $error = 'धेरै गलत प्रयास भयो। ५ मिनेटपछि पुनः प्रयास गर्नुहोस्।';
+        } else {
+            $error = $result['error'];
+        }
     }
 }
 
@@ -37,8 +54,11 @@ require __DIR__ . '/config/includes/header.php';
 
 <div class="auth-wrap">
   <div class="card auth-card">
-    <h1>Login</h1>
-    <p class="muted">Sign in to your account.</p>
+    <div class="auth-head">
+      <img class="auth-om" src="<?= e($base) ?>public/img/om.png" width="56" height="56" alt="">
+      <h1>Login</h1>
+      <p class="muted">Sign in to your account.</p>
+    </div>
 
     <?php if ($error !== ''): ?>
       <div class="alert alert-error"><?= e($error) ?></div>

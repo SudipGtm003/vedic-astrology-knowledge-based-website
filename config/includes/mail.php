@@ -4,8 +4,19 @@ declare(strict_types=1);
 
 const SMTP_HOST = 'smtp.gmail.com';
 const SMTP_PORT = 465;
-const SMTP_USER = 'sudipgautam210@gmail.com';
-const SMTP_PASS = 'abtpquccwwuwvbig'; // Gmail App Password (१६ अक्षर, space बिना)
+
+// Credentials live in mail.local.php (same directory) — never in tracked code.
+// config/.htaccess blocks all HTTP access to config/, so neither file is
+// reachable from the web.  Missing file => empty constants => send_otp_email()
+// fails gracefully (see the guard below) instead of exposing anything.
+$_mail_local = __DIR__ . '/mail.local.php';
+$_mail_creds = is_file($_mail_local) ? require $_mail_local : [];
+if (!is_array($_mail_creds)) {
+    $_mail_creds = [];
+}
+define('SMTP_USER', (string) ($_mail_creds['user'] ?? ''));
+define('SMTP_PASS', (string) ($_mail_creds['pass'] ?? ''));
+unset($_mail_local, $_mail_creds);
 
 require_once __DIR__ . '/../../lib/phpmailer/src/Exception.php';
 require_once __DIR__ . '/../../lib/phpmailer/src/PHPMailer.php';

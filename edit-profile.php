@@ -15,8 +15,10 @@ $user = fetch_one(
 );
 
 if ($user === null) {
+    // Straight to login.php — routing through logout.php would destroy the
+    // session and lose this flash (same bug as profile.php had).
     flash('error', 'खाता भेटिएन।');
-    redirect($base . 'logout.php');
+    redirect($base . 'login.php');
 }
 
 $errors = [];
@@ -65,6 +67,11 @@ if (is_post()) {
         if ($new !== $confirm) {
             $errors[] = 'नयाँ पासवर्ड दुवै मिल्दैनन्।';
         }
+    } elseif ($email !== (string) $user['email']
+        && !password_verify($current, (string) $user['password_hash'])) {
+        // Changing the login e-mail must prove account ownership — otherwise
+        // a hijacked session could silently reroute password resets.
+        $errors[] = 'इमेल बदल्नका लागि हालको पासवर्ड प्रविष्ट गर्नुहोस्।';
     }
 
     if ($errors === []) {

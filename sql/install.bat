@@ -242,6 +242,11 @@ pause
 exit /b 0
 
 :run
+if not exist "%~dp0%~1" (
+    echo.
+    echo [ERROR] File not found: %~dp0%~1
+    exit /b 1
+)
 if "%PASS%"=="" (
     "%MYSQL%" -u %USER% --default-character-set=utf8mb4 < "%~dp0%~1"
 ) else (

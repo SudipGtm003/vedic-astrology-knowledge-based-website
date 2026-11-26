@@ -55,7 +55,7 @@ require __DIR__ . '/../config/includes/header.php';
       <h2><?= e(bilingual_value('आधारभूत अवधारणा', 'Basic Concepts')) ?></h2>
       <?= bilingual(
           'ज्योतिषका चारवटा स्तम्भहरू छन्। ग्रह भनेको सूर्य, चन्द्र र पाँच ग्रहहरूसहित नौ कलात्मक बिन्दु हुन्। राशि भनेको आकाशको १२ भाग, जसमा ग्रहहरू स्थान लिन्छन्। भाव भनेको जन्मकुण्डलीका १२ खण्ड जसले जीवनका विभिन्न पक्षलाई देखाउँछ। नक्षत्र भनेको चन्द्रको चालमा आधारित २७ खण्ड हुन्।',
-          'Astrology rests on four pillars. A graha is one of the nine celestial points — the Sun, the Moon and five visible planets. A rashi is one of the twelve divisions of the ecliptic where grahas are placed. A bhava is one of the twelve houses of the birth chart, each governing an area of life. A nakshatra is one of the twenty-seven divisions based on the Moon\u2019s motion.'
+          'Astrology rests on four pillars. A graha is one of the nine celestial points — the Sun, the Moon and five visible planets. A rashi is one of the twelve divisions of the ecliptic where grahas are placed. A bhava is one of the twelve houses of the birth chart, each governing an area of life. A nakshatra is one of the twenty-seven divisions based on the Moon’s motion.'
       ) ?>
       <?= bilingual(
           'यी चारवटै कुरा मिएर एउटा कुण्डली बन्छ। त्यसैले कुण्डली पढ्नु भनेको यी आधारभूत इकाईहरूलाई बुझ्नु हो।',
@@ -71,7 +71,7 @@ require __DIR__ . '/../config/includes/header.php';
       <h2><?= e(bilingual_value('ज्योतिषको आधार', 'Astrology Fundamentals')) ?></h2>
       <?= bilingual(
           'कुण्डली बनाउन सबैभन्दा पहिले लग्न निर्धारण गरिन्छ — जन्मको समय र स्थानअनुसार पूर्व आकाशमा उठिएको राशि। लग्नदेखि पहिलो भाव सुरु हुन्छ र घडीको दिशामा बाह्र भाव गणना हुन्छन्।',
-          'Building a chart starts with the lagna (Ascendant) — the sign rising in the eastern sky at the moment and place of birth. The first bhava begins at the lagna and the twelve houses are counted in the direction of the Earth\u2019s rotation.'
+          'Building a chart starts with the lagna (Ascendant) — the sign rising in the eastern sky at the moment and place of birth. The first bhava begins at the lagna and the twelve houses are counted in the direction of the Earth’s rotation.'
       ) ?>
       <?= bilingual(
           'त्यसपछि ग्रहहरूलाई भाव र राशिमा राखेर तिनका सम्बन्ध, दृष्टि र योगहरू विश्लेषण गरिन्छ। संयोजन विश्लेषण यही क्रमको सरलीकृत रूप हो — ग्रह र भाव वा ग्रह र राशिको सम्बन्ध एकैसाथ हेर्ने सुविधा।',

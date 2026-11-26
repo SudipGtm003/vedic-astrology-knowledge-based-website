@@ -9,7 +9,7 @@ SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS
                AND COLUMN_NAME = 'otp_hash');
 SET @sql := IF(@col = 0,
     'ALTER TABLE users ADD COLUMN otp_hash VARCHAR(255) NULL AFTER password_hash',
-    'SELECT 1');
+    'DO 0');   -- no-op, keeps install output clean
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS
@@ -17,5 +17,5 @@ SET @col := (SELECT COUNT(*) FROM information_schema.COLUMNS
                AND COLUMN_NAME = 'otp_expires_at');
 SET @sql := IF(@col = 0,
     'ALTER TABLE users ADD COLUMN otp_expires_at DATETIME NULL AFTER otp_hash',
-    'SELECT 1');
+    'DO 0');   -- no-op, keeps install output clean
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;

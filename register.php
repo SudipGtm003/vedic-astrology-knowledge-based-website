@@ -33,8 +33,11 @@ require __DIR__ . '/config/includes/header.php';
 
 <div class="auth-wrap">
   <div class="card auth-card">
-    <h1>Create Account</h1>
-    <p class="muted">Create a new account and start learning.</p>
+    <div class="auth-head">
+      <img class="auth-om" src="<?= e($base) ?>public/img/om.png" width="56" height="56" alt="">
+      <h1>Create Account</h1>
+      <p class="muted">Create a new account and start learning.</p>
+    </div>
 
     <?php if ($errors !== []): ?>
       <div class="alert alert-error">

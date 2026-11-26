@@ -7,17 +7,20 @@ Companion document to `sql/schema.sql`. Use this for your report's
 
 ## 1. Entity Groups
 
-The schema is split into six logical groups so the diagram stays readable.
-In draw.io, place each group inside a rectangle labelled by section.
+The schema is split into nine logical groups (30 tables) so the diagram stays
+readable. In draw.io, place each group inside a rectangle labelled by section.
 
-| Group | Tables |
-|---|---|
-| A. Users | `users` |
-| B. Content | `categories`, `topics`, `topic_content`, `topic_remedies`, `related_topics` |
-| C. Canonical entities | `grahas`, `bhavas`, `rashis` |
-| D. Combinations | `graha_bhava`, `graha_rashi` |
-| E. LMS | `courses`, `lessons`, `enrollments`, `lesson_progress` |
-| F. Search & audit | `search_index`, `activity_log` |
+| Group | Tables | DDL lives in |
+|---|---|---|
+| A. Users | `users` | `schema.sql` |
+| B. Content | `categories`, `topics`, `topic_content`, `topic_remedies`, `related_topics` | `schema.sql` |
+| C. Canonical entities | `grahas`, `bhavas`, `rashis` | `schema.sql` |
+| D. Combinations (2-axis) | `graha_bhava`, `graha_rashi` | `schema.sql` |
+| E. LMS | `courses`, `lessons`, `enrollments`, `lesson_progress` | `schema.sql` |
+| F. Search & audit | `search_index`, `activity_log` | `schema.sql` |
+| G. Mantras | `mantras` (standalone, no FK) | `schema.sql` |
+| H. Expanded combinations (3-axis) | `graha_bhava_rashi`, `graha_nakshatra`, `graha_graha`, `dasha_faladesh` | `seed_combo_expanded.sql` |
+| I. Combination knowledge base | `combo_bhavas`, `combo_rashis`, `combo_grahas`, `combo_relations`, `combo_texts`, `combo_group_texts`, `combo_graha_fal`, `combo_bhavesh_fal` — lookup tables, **no FKs by design** | `schema.sql` §9, data from `seed_combo_lookup.sql` |
 
 ---
 
@@ -39,12 +42,22 @@ erDiagram
     rashis       ||--o{ graha_rashi    : "holds"
     grahas       ||--o{ rashis         : "rules"
 
+    grahas       ||--o{ graha_bhava_rashi : "in house+sign"
+    bhavas       ||--o{ graha_bhava_rashi : "house side of"
+    rashis       ||--o{ graha_bhava_rashi : "sign side of"
+    grahas       ||--o{ graha_nakshatra   : "occupies"
+    topics       ||--o{ graha_nakshatra   : "nakshatra topic"
+    grahas       ||--o{ graha_graha       : "first planet"
+    grahas       ||--o{ dasha_faladesh    : "dasha lord (x3)"
+
     courses      ||--o{ lessons        : "contains"
     users        ||--o{ enrollments    : "joins"
     courses      ||--o{ enrollments    : "has"
     users        ||--o{ lesson_progress: "tracks"
     lessons      ||--o{ lesson_progress: "tracked in"
     users        ||--o{ activity_log   : "performs"
+    %% mantras + the 8 combo_* knowledge-base tables have no FKs:
+    %% standalone reference data — draw them as free entities.
 ```
 
 ---
@@ -66,6 +79,11 @@ Write this straight into the "Relationships" section.
 | 9 | `users` N → N `courses` | M:N | `enrollments` `UNIQUE(user_id, course_id)` | Prevents double-enrolment |
 | 10 | `users` N → N `lessons` | M:N | `lesson_progress` composite PK | Progress tracking |
 | 11 | `users` 1 → N `activity_log` | 1:N | `activity_log.user_id` | Audit trail |
+| 12 | `grahas` N → N `bhavas` × `rashis` (3-axis) | M:N | `graha_bhava_rashi` composite PK — **1296** rows | `ON DELETE CASCADE` — the third combination axis; health/spiritual columns added by `seed_combo_health_spiritual.sql` |
+| 13 | `grahas` N → N `topics` (nakshatra) | M:N | `graha_nakshatra` composite PK — **243** rows | `ON DELETE CASCADE` — nakshatras are `topics` rows under category `nakshatra` |
+| 14 | `grahas` N → N `grahas` (self) | M:N | `graha_graha` `(graha_id, graha2_id)` — **81** rows | `ON DELETE CASCADE` — graha-to-graha relationships |
+| 15 | `grahas` ×3 → `dasha_faladesh` | M:N:N | `dasha_faladesh` `(maha_id, antar_id, praty_id)` — **729** rows | `ON DELETE CASCADE` — maha/antar/praty dasha lords |
+| 16 | `combo_*` lookup tables (group I) | none | own surrogate/natural PKs | **No FKs by design** — reference lists; reload with `seed_combo_lookup.sql` |
 
 ---
 
@@ -109,7 +127,7 @@ This is the section examiners check. Argue each normal form explicitly.
 | Decision | Why |
 |---|---|
 | **`utf8mb4` + `utf8mb4_unicode_ci`** | `utf8` (3-byte) cannot store some Devanagari and Sanskrit conjuncts, and cannot store emoji. Nepal's script requires `utf8mb4`. |
-| **`ENUM` for `role`, `correct_option`** | Compact and self-documenting; the DB rejects invalid values, so PHP cannot insert `'adminn'`. |
+| **`ENUM` for `users.role`, `mantras.cat_code`** | Compact and self-documenting; the DB rejects invalid values, so PHP cannot insert `'adminn'` or an unknown mantra type. (Quizzes were removed from the project — there is no `correct_option` column.) |
 | **Composite PK on junction tables** | Makes duplicate combinations impossible at the storage layer, not just in application code. |
 | **1:1 split of `topics` / `topic_content`** | Listing pages only need `topics`. Without the split, every sidebar query would drag `MEDIUMTEXT` through the join. This is a deliberate performance normalisation. |
 | **`ON DELETE CASCADE` on content** | Deleting a topic must not orphan its remedies or combo rows. |
@@ -124,7 +142,7 @@ This is the section examiners check. Argue each normal form explicitly.
 
 1. Open [app.diagrams.net](https://app.diagrams.net).
 2. **Entity** shape per table. Enable *Entity Relation* → *Show cardinality*.
-3. Draw the six group rectangles from §1 behind the tables.
+3. Draw the nine group rectangles from §1 behind the tables.
 4. Start with the two junction tables `graha_bhava` and `graha_rashi` in the centre — they are the heart of the project.
 5. Save as PNG at ≥150 DPI for the report appendix.
 
@@ -132,16 +150,16 @@ This is the section examiners check. Argue each normal form explicitly.
 
 ## 7. Before You Run schema.sql
 
-1. **MySQL 5.7 note** — `CHECK` constraints are ignored before MySQL 8.0.16. On XAMPP with MariaDB 10.x the `chk_not_self` rule will be silently dropped. The table still works; add a PHP-side guard on `related_topics` if your examiner asks.
-2. **Admin password** — the seeded hash is the literal string `REPLACE_WITH_PHP_BCRYPT_HASH`. Generate a real one:
+1. **`CHECK` constraints** — MySQL 5.7 ignores them entirely; MySQL 8.0.16+ **and** MariaDB 10.2+ both enforce `chk_not_self`. On any current XAMPP the rule is active, and the PHP layer validates the link as well, so either layer blocks a self-reference.
+2. **Admin password** — `schema.sql` seeds a real bcrypt hash for `admin@vedic.local` / `admin123`. Change it right after the first login, or generate a fresh hash with:
    ```bash
-   php -r "echo password_hash('admin123', PASSWORD_DEFAULT), PHP_EOL;"
+   php -r "echo password_hash('new-password', PASSWORD_DEFAULT), PHP_EOL;"
    ```
-3. **Import** via phpMyAdmin → Import, or:
+3. **Import** — double-click `sql/install.bat`. It asks for confirmation, backs up any existing database to `sql\backup\`, imports the schema plus every seed, and rebuilds `search_index`. Manual alternative:
    ```bash
    mysql -u root -p < sql/schema.sql
    ```
-4. **Verify** with the queries at the bottom of `schema.sql`. Expected: 9 grahas, 12 bhavas, 12 rashis, 9 categories.
+4. **Verify** with the queries at the bottom of `schema.sql`. Expected after `schema.sql`: **10 categories**, 9 grahas, 12 bhavas, 12 rashis, 1 admin user. The full `install.bat` run finishes by printing its own verification table: 150 topics, 396 mantras, 1296/243/81/729 expanded-combination rows and 787 `search_index` rows.
 
 ---
 
@@ -150,7 +168,9 @@ This is the section examiners check. Argue each normal form explicitly.
 These are deliberately not in the schema. Do not add them unless you have the
 content to fill them, or the empty tables will look unfinished:
 
-- `bhava_rashi` (12 × 12 = 144) — the third combination axis, deferred to v2
+- ~~`bhava_rashi`~~ **shipped in v1**: implemented as `graha_bhava_rashi`
+  (9 × 12 × 12 = 1296) together with `graha_nakshatra`, `graha_graha` and
+  `dasha_faladesh` — see groups H–I in §1
 - `nakshatras`, `tithis`, `yogas`, `karanas` as canonical entities — these are
   currently only `topics` rows under their categories, which is enough for
   learning content but not for a combo engine

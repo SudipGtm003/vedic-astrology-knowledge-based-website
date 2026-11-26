@@ -10,10 +10,9 @@ if (is_logged_in()) {
 }
 
 if (!is_post()) {
-    unset($_SESSION['reset_user_id'], $_SESSION['reset_email']);
+    unset($_SESSION['reset_user_id'], $_SESSION['reset_email'], $_SESSION['otp_attempts']);
 }
 
-$base  = base_path();
 $error = '';
 $email = '';
 
@@ -23,17 +22,30 @@ if (is_post()) {
     $step = post('step');
 
     if ($step === 'send') {
-        unset($_SESSION['reset_user_id'], $_SESSION['reset_email']);
-
         $email = post('email');
 
-        if (!is_valid_email($email)) {
+        // Rate-limit OTP dispatch (60 s per session) — stops mailbox bombing
+        // and makes bulk account probing impractical.
+        $wait = 60 - (time() - (int) ($_SESSION['otp_sent_at'] ?? 0));
+
+        if ($wait > 0) {
+            $error = 'धेरै प्रयास भयो। ' . $wait . ' सेकेन्डपछि फेरि प्रयास गर्नुहोस्।';
+        } elseif (!is_valid_email($email)) {
             $error = 'सही इमेल ठेगाना लेख्नुहोस्।';
         } else {
+            // Only a real dispatch attempt clears the previous round.
+            unset($_SESSION['reset_user_id'], $_SESSION['reset_email']);
+            $_SESSION['otp_attempts'] = 0;
+
             $row = fetch_one('SELECT id FROM users WHERE email = :e LIMIT 1', [':e' => $email]);
+            $_SESSION['otp_sent_at'] = time();
 
             if ($row === null) {
-                $error = 'यो इमेलमा दर्ता भएको खाता भेटिएन।';
+                // Anti-enumeration: unknown e-mails follow exactly the same
+                // "OTP sent" screen as real accounts (sentinel user id 0), so
+                // the response never reveals whether the account exists.
+                $_SESSION['reset_user_id'] = 0;
+                $_SESSION['reset_email']   = $email;
             } else {
                 $userId = (int) $row['id'];
                 $otp    = (string) random_int(100000, 999999);
@@ -58,6 +70,7 @@ if (is_post()) {
         $otp     = post('otp');
         $new     = post('password');
         $confirm = post('password_confirm');
+        $tries   = (int) ($_SESSION['otp_attempts'] ?? 0);
 
         if ($userId === null) {
             $error = 'पहिले इमेलमा आएको OTP मागिएको छ।';
@@ -82,7 +95,18 @@ if (is_post()) {
                 && strtotime((string) $otpRow['otp_expires_at']) >= time();
 
             if (!$otpOk) {
-                $error = 'OTP गलत वा म्याद सकिएको छ। फेरि पठाउनुहोस्।';
+                $tries++;
+                $_SESSION['otp_attempts'] = $tries;
+
+                if ($tries >= 5) {
+                    // Brute-force guard: five wrong tries end this OTP round —
+                    // a fresh OTP must be requested before trying again.
+                    unset($_SESSION['reset_user_id'], $_SESSION['reset_email']);
+                    $_SESSION['otp_attempts'] = 0;
+                    $error = 'धेरै पटक गलत OTP भयो। नयाँ OTP पठाउनुहोस्।';
+                } else {
+                    $error = 'OTP गलत वा म्याद सकिएको छ। फेरि पठाउनुहोस्।';
+                }
             } else {
                 execute(
                     'UPDATE users SET password_hash = :h, otp_hash = NULL, otp_expires_at = NULL WHERE id = :id',

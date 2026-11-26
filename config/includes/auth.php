@@ -93,14 +93,14 @@ function attempt_logout(): void
         log_activity($userId, 'logout');
     }
 
+    // Wipe every authenticated trace, then rotate the session id — the old
+    // id's data file is deleted, so a stolen pre-logout cookie is useless.
+    // The (now empty) session is deliberately kept alive with a fresh id: it
+    // only carries the goodbye flash to the login page.  A full
+    // session_destroy() + cookie expiry would delete that message before it
+    // is ever displayed, and there is no auth data left in it to protect.
     $_SESSION = [];
-
-    if (ini_get('session.use_cookies')) {
-        $params = session_get_cookie_params();
-        setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
-    }
-
-    session_destroy();
+    session_regenerate_id(true);
 }
 
 function current_user_id(): ?int
@@ -118,6 +118,23 @@ function require_login(): void
     if (!is_logged_in()) {
         flash('warning', 'Please sign in to continue.');
         redirect(base_path() . 'login.php');
+    }
+}
+
+/**
+ * Gate a route behind one or more roles (e.g. require_role('admin')).
+ * Currently no role-restricted pages exist — the helper is here so future
+ * admin-only routes do not have to hand-roll the session check.
+ */
+function require_role(string ...$roles): void
+{
+    require_login();
+
+    $role = (string) ($_SESSION['user_role'] ?? '');
+
+    if (!in_array($role, $roles, true)) {
+        http_response_code(403);
+        exit('Access denied.');
     }
 }
 

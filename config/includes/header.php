@@ -23,55 +23,7 @@ if ($currentCat === '' && $currentSlug !== '') {
     $currentCat = $resolved !== null ? (string) $resolved : '';
 }
 
-$section = '';
-if ($isHome) {
-    $section = 'home';
-} elseif ($currentFile === 'guide.php') {
-    $section = 'learn';
-} elseif ($currentFile === 'combo.php') {
-    $section = 'combination';
-} elseif ($currentFile === 'mantras.php') {
-    $section = 'mantras';
-} elseif ($currentFile === 'references.php') {
-    $section = 'references';
-} elseif ($currentCat !== '') {
-    $section = $currentCat === 'panchanga' ? 'panchanga' : 'topics';
-}
-
-$topicMenu = [
-    ['bhava', 'भाव', 'Bhava'],
-    ['rashi', 'राशि', 'Rashi'],
-    ['graha', 'ग्रह', 'Graha'],
-    ['nakshatra', 'नक्षत्र', 'Nakshatra'],
-    ['tithi', 'तिथि', 'Tithi'],
-    ['vara', 'वार', 'Vara'],
-    ['yoga', 'योग', 'Yoga'],
-    ['karana', 'करण', 'Karana'],
-    ['ratna', 'रत्न', 'Ratna'],
-];
-
-$panchangaMenu = [
-    ['tithi', 'तिथि', 'Tithi'],
-    ['vara', 'वार', 'Vara'],
-    ['nakshatra', 'नक्षत्र', 'Nakshatra'],
-    ['yoga', 'योग', 'Yoga'],
-    ['karana', 'करण', 'Karana'],
-    ['panchanga', 'पञ्चाङ्ग परिचय', 'Panchanga Overview'],
-];
-
-$learnMenu = [
-    ['guide.php#introduction', 'परिचय', 'Introduction'],
-    ['guide.php#basic-concepts', 'आधारभूत अवधारणा', 'Basic Concepts'],
-    ['guide.php#fundamentals', 'ज्योतिषको आधार', 'Astrology Fundamentals'],
-    ['guide.php#learning-path', 'सिकाइ मार्ग', 'Learning Path'],
-];
-
-$referenceMenu = [
-    ['references.php#classical', 'शास्त्रीय सिद्धान्त', 'Classical Principles'],
-    ['references.php#sanskrit', 'संस्कृत सन्दर्भ', 'Sanskrit References'],
-    ['references.php#nepali', 'नेपाली अनुवाद', 'Nepali Translation'],
-    ['references.php#remedies', 'वैदिक उपाय', 'Vedic Remedies'],
-];
+$section = $isHome ? 'home' : ($currentFile === 'mantras.php' ? 'mantras' : '');
 ?>
 <!DOCTYPE html>
 <html lang="<?= current_lang() === 'en' ? 'en' : 'ne' ?>">
@@ -122,71 +74,31 @@ $referenceMenu = [
       </div>
 
       <div class="nav-item">
-        <a class="nav-link<?= $section === 'learn' ? ' active' : '' ?>"
-           href="<?= e($base) ?>views/guide.php"<?= $section === 'learn' ? ' aria-current="page"' : '' ?>>
-          <?= e(bilingual_value('सिकाइ', 'Learn')) ?>
+        <a class="nav-link<?= $currentCat === 'graha' ? ' active' : '' ?>"
+           href="<?= e($base) ?>views/topic.php?category=graha"<?= $currentCat === 'graha' ? ' aria-current="page"' : '' ?>>
+          <?= e(bilingual_value('ग्रह', 'Graha')) ?>
         </a>
-        <button class="drop-btn" type="button" aria-expanded="false" aria-controls="nav-learn"
-                aria-label="<?= e(bilingual_value('सिकाइ मेनु', 'Learn menu')) ?>"></button>
-        <ul class="dropdown" id="nav-learn">
-          <?php foreach ($learnMenu as [$href, $np, $en]): ?>
-            <li><a href="<?= e($base) ?>views/<?= e($href) ?>"><?= e(bilingual_value($np, $en)) ?></a></li>
-          <?php endforeach; ?>
-        </ul>
       </div>
 
       <div class="nav-item">
-        <button class="nav-link drop-trigger<?= $section === 'topics' ? ' active' : '' ?>"
-                type="button" aria-expanded="false" aria-controls="nav-topics">
-          <?= e(bilingual_value('विषय', 'Topics')) ?>
-        </button>
-        <ul class="dropdown" id="nav-topics">
-          <?php foreach ($topicMenu as [$navCode, $np, $en]): ?>
-            <li><a href="<?= e($base) ?>views/topic.php?category=<?= e($navCode) ?>"><?= e(bilingual_value($np, $en)) ?></a></li>
-          <?php endforeach; ?>
-        </ul>
-      </div>
-
-      <div class="nav-item">
-        <a class="nav-link<?= $section === 'panchanga' ? ' active' : '' ?>"
-           href="<?= e($base) ?>views/topic.php?category=panchanga"<?= $section === 'panchanga' ? ' aria-current="page"' : '' ?>>
-          <?= e(bilingual_value('पञ्चाङ्ग', 'Panchanga')) ?>
+        <a class="nav-link<?= $currentCat === 'nakshatra' ? ' active' : '' ?>"
+           href="<?= e($base) ?>views/topic.php?category=nakshatra"<?= $currentCat === 'nakshatra' ? ' aria-current="page"' : '' ?>>
+          <?= e(bilingual_value('नक्षत्र', 'Nakshatra')) ?>
         </a>
-        <button class="drop-btn" type="button" aria-expanded="false" aria-controls="nav-panchanga"
-                aria-label="<?= e(bilingual_value('पञ्चाङ्ग मेनु', 'Panchanga menu')) ?>"></button>
-        <ul class="dropdown" id="nav-panchanga">
-          <?php foreach ($panchangaMenu as [$navCode, $np, $en]): ?>
-            <li><a href="<?= e($base) ?>views/topic.php?category=<?= e($navCode) ?>"><?= e(bilingual_value($np, $en)) ?></a></li>
-          <?php endforeach; ?>
-        </ul>
       </div>
 
       <div class="nav-item">
-        <a class="nav-link nav-link-key<?= $section === 'mantras' ? ' active' : '' ?>"
+        <a class="nav-link<?= $currentCat === 'rashi' ? ' active' : '' ?>"
+           href="<?= e($base) ?>views/topic.php?category=rashi"<?= $currentCat === 'rashi' ? ' aria-current="page"' : '' ?>>
+          <?= e(bilingual_value('राशि', 'Rashi')) ?>
+        </a>
+      </div>
+
+      <div class="nav-item">
+        <a class="nav-link<?= $section === 'mantras' ? ' active' : '' ?>"
            href="<?= e($base) ?>views/mantras.php"<?= $section === 'mantras' ? ' aria-current="page"' : '' ?>>
           <?= e(bilingual_value('मन्त्र', 'Mantras')) ?>
         </a>
-      </div>
-
-      <div class="nav-item">
-        <a class="nav-link nav-link-key<?= $section === 'combination' ? ' active' : '' ?>"
-           href="<?= e($base) ?>views/combo.php"<?= $section === 'combination' ? ' aria-current="page"' : '' ?>>
-          <?= e(bilingual_value('संयोजन विश्लेषण', 'Combination Analysis')) ?>
-        </a>
-      </div>
-
-      <div class="nav-item">
-        <a class="nav-link<?= $section === 'references' ? ' active' : '' ?>"
-           href="<?= e($base) ?>views/references.php"<?= $section === 'references' ? ' aria-current="page"' : '' ?>>
-          <?= e(bilingual_value('सन्दर्भ', 'References')) ?>
-        </a>
-        <button class="drop-btn" type="button" aria-expanded="false" aria-controls="nav-references"
-                aria-label="<?= e(bilingual_value('सन्दर्भ मेनु', 'References menu')) ?>"></button>
-        <ul class="dropdown" id="nav-references">
-          <?php foreach ($referenceMenu as [$href, $np, $en]): ?>
-            <li><a href="<?= e($base) ?>views/<?= e($href) ?>"><?= e(bilingual_value($np, $en)) ?></a></li>
-          <?php endforeach; ?>
-        </ul>
       </div>
 
     </nav>

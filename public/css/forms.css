@@ -23,6 +23,9 @@
 
 .auth-wrap { display: grid; place-items: center; min-height: 70vh; }
 .auth-card { width: min(430px, 100%); border-top: 3px solid var(--accent); }
+.auth-head { text-align: center; }
+.auth-head h1 { margin-bottom: .35rem; }
+.auth-om { display: block; width: 64px; height: 64px; margin: 0 auto .55rem; }
 .auth-card h1 { font-size: 1.4rem; }
 .auth-alt { margin-top: 1.25rem; text-align: center; font-size: .875rem; }
 

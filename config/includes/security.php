@@ -74,6 +74,26 @@ function redirect(string $path): never
     exit;
 }
 
+/**
+ * Shared 404 page: status + header + message + back-link + footer.
+ * Used by views/learn.php (course/lesson) and views/topic.php
+ * (category/topic) so the markup lives in exactly one place.
+ */
+function render_404(string $title, string $message, string $backHref, string $backLabel): never
+{
+    http_response_code(404);
+    $pageTitle = $title;
+
+    require __DIR__ . '/header.php';
+
+    echo '<div class="page-head"><h1>४०४ — ' . e($title) . '</h1>
+          <p class="muted">' . e($message) . '</p>
+          <p><a class="btn btn-primary" href="' . e($backHref) . '">' . e($backLabel) . '</a></p></div>';
+
+    require __DIR__ . '/footer.php';
+    exit;
+}
+
 function is_post(): bool
 {
     return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
@@ -111,11 +131,20 @@ function log_activity(int $userId, string $action, ?string $entity = null, ?int 
 
 function redirect_back(string $fallback = 'views/learn.php'): never
 {
-    $referer = $_SERVER['HTTP_REFERER'] ?? '';
-    $host    = $_SERVER['HTTP_HOST'] ?? '';
+    $referer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+    $parts   = $referer !== '' ? parse_url($referer) : false;
 
-    if ($referer !== '' && str_contains($referer, $host)) {
-        redirect($referer);
+    if (is_array($parts)
+        && isset($parts['scheme'], $parts['host'])
+        && in_array(strtolower((string) $parts['scheme']), ['http', 'https'], true)
+    ) {
+        // Exact same-host match only (port stripped from our Host header).
+        // A plain str_contains($referer, $host) could be fooled by
+        // "evil.com/?x=localhost" or "localhost.evil.com".
+        $self = preg_replace('/:\d+$/', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')));
+        if (strtolower((string) $parts['host']) === $self) {
+            redirect($referer);
+        }
     }
 
     redirect($fallback);

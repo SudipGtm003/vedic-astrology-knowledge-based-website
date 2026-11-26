@@ -123,7 +123,12 @@ switch ($targetType) {
             echo json_encode(['found' => false, 'error' => 'Invalid parameters'], JSON_UNESCAPED_UNICODE);
             exit;
         }
-        $target = fetch_one('SELECT id, sanskrit_name, name_np FROM topics WHERE id = :id', [':id' => $nakshatraId]);
+        $target = fetch_one(
+            'SELECT t.id, t.sanskrit_name, t.name_np
+             FROM topics t JOIN categories c ON c.id = t.category_id
+             WHERE t.id = :id AND c.code = :cat AND t.is_published = 1',
+            [':id' => $nakshatraId, ':cat' => 'nakshatra']
+        );
         if ($target === null) {
             http_response_code(404);
             echo json_encode(['found' => false, 'error' => 'Not found'], JSON_UNESCAPED_UNICODE);
@@ -187,9 +192,24 @@ switch ($targetType) {
 }
 
 if ($targetType === 'bhava_rashi') {
-    require_once __DIR__ . '/../../config/includes/combo_data.php';
+    $combo_data_file = __DIR__ . '/../../config/includes/combo_data.php';
 
-    $reading = combo_analysis($bhavaId, $rashiId, $grahaId, get('retrograde') === '1');
+    try {
+        if (!is_file($combo_data_file)) {
+            throw new RuntimeException('combo_data.php not found');
+        }
+        require_once $combo_data_file;
+
+        $reading = combo_analysis($bhavaId, $rashiId, $grahaId, get('retrograde') === '1');
+    } catch (Throwable $e) {
+        // combo_analysis() touches several combo_* lookup tables; if any query
+        // fails, answer with valid JSON instead of a fatal (the UI then shows
+        // its normal "unavailable" state).  Detail goes to the server log only.
+        error_log('combo.php bhava_rashi failed: ' . $e->getMessage());
+        http_response_code(500);
+        echo json_encode(['found' => false, 'error' => 'Analysis unavailable'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
 
     echo json_encode([
         'found'       => true,
