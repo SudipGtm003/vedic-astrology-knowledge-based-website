@@ -27,7 +27,6 @@ $remedySamples = fetch_all(
 );
 
 $sections = [
-    ['classical', 'शास्त्रीय सिद्धान्त', 'Classical Principles'],
     ['sanskrit', 'संस्कृत सन्दर्भ', 'Sanskrit References'],
     ['nepali', 'नेपाली अनुवाद', 'Nepali Translation'],
     ['remedies', 'वैदिक उपाय', 'Vedic Remedies'],
@@ -40,8 +39,8 @@ require __DIR__ . '/../config/includes/header.php';
 <div class="page-head">
   <h1><?= e(bilingual_value('सन्दर्भ', 'References')) ?></h1>
   <p class="muted"><?= e(bilingual_value(
-      'शास्त्र, संस्कृत पद, अनुवाद र उपायसम्बन्धी संकलित जानकारी।',
-      'A compiled reference of classical texts, Sanskrit terms, translations and remedies.'
+      'संस्कृत पद, अनुवाद र वैदिक उपायसँग सम्बन्धी संकलित जानकारी।',
+      'A compiled reference of Sanskrit terms, translations and remedies.'
   )) ?></p>
 </div>
 
@@ -58,18 +57,6 @@ require __DIR__ . '/../config/includes/header.php';
   </aside>
 
   <div>
-    <section id="classical" class="card mb-2">
-      <h2><?= e(bilingual_value('शास्त्रीय सिद्धान्त', 'Classical Principles')) ?></h2>
-      <?= bilingual(
-          'वैदिक ज्योतिषका प्रमुख ग्रन्थहरूमा बृहत् पाराशर होर शास्त्र, फलदीपिका, जातक पारिजात र वेदाङ्ग ज्योतिष पर्दछन्। यी ग्रन्थहरूमा ग्रह, भाव, योग र दशाका नियमहरू व्यवस्थित रूपमा वर्णन गरिएका छन्।',
-          'The principal texts of Vedic astrology include Brihat Parashara Hora Shastra, Phaladeepika, Jataka Parijata and Vedanga Jyotisha. These works set out systematic rules for grahas, bhavas, yogas and dashas.'
-      ) ?>
-      <?= bilingual(
-          'यस परियोजनामा प्रत्येक विषयको पारम्परिक स्रोत उल्लेख गरिएको छ, तर व्याख्याहरू अध्ययनका लागि आफैं लेखिएका हुन्।',
-          'Each topic on this project cites its classical source, while the explanations themselves are written for study.'
-      ) ?>
-    </section>
-
     <section id="sanskrit" class="card mb-2">
       <h2><?= e(bilingual_value('संस्कृत सन्दर्भ', 'Sanskrit References')) ?></h2>
       <p class="muted"><?= e(bilingual_value(

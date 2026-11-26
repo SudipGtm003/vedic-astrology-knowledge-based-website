@@ -42,7 +42,6 @@
 .combo-list { margin: .35rem 0 0; padding-left: 1.2rem; }
 .combo-list li { margin-bottom: .4rem; }
 .combo-list li::marker { color: var(--accent); }
-.combo-src { margin-top: 1.5rem; font-size: .8rem; color: var(--ink-faint); }
 
 /* ग्रह बहु-चयन (multi select) */
 .multi-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }

@@ -188,8 +188,6 @@ const VAL = (() => {
         <p class="card-sanskrit">${escapeHtml(data.sanskrit_line || '')}</p>`;
 
       let sections = [];
-      let source = '';
-
       if (data.reading) {
         const reading = data.reading;
         const bhavesh = reading.bhavesh || {};
@@ -228,9 +226,7 @@ const VAL = (() => {
           ['उपाय', bullets(reading.remedies)]
         ];
 
-        source = reading.source
-          ? `<p class="combo-src">स्रोत: ${escapeHtml(reading.source)}</p>`
-          : '';
+        source = '';
       }
 
       const html = `
@@ -244,7 +240,6 @@ const VAL = (() => {
             </div>
           `)
           .join('')}
-        ${source}
       `;
 
       result.innerHTML = html;

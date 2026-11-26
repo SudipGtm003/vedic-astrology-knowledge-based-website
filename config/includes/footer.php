@@ -22,6 +22,7 @@ $footerTopics = [
 $footerLearn = [
     ['views/guide.php', 'सिकाइ मार्ग', 'Learning Guide'],
     ['views/learn.php', 'पाठ्यक्रम', 'Courses'],
+    ['views/mantras.php', 'मन्त्र संग्रह', 'Mantra Collection'],
     ['views/combo.php', 'संयोजन विश्लेषण', 'Combination Analysis'],
     ['views/references.php', 'सन्दर्भ', 'References'],
     ['views/topic.php?category=panchanga', 'पञ्चाङ्ग परिचय', 'Panchanga Overview'],
@@ -109,7 +110,7 @@ $footerLearn = [
   <div class="footer-bottom">
     <div class="container footer-bottom-inner">
       <span>
-        VEDIC ASTROLOGY BASED KNOWLEDGE ALL RIGHTS RESERVE TO
+        © <?= date('Y') ?> VEDIC ASTROLOGY BASED KNOWLEDGE — ALL RIGHTS RESERVED TO
         <a href="https://sudipgautam.info.np" target="_blank" rel="noopener">sudipgautam.info.np</a>
       </span>
     </div>

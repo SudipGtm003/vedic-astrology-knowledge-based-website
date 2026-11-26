@@ -297,13 +297,6 @@ require __DIR__ . '/../config/includes/header.php';
           </div>
         <?php endif; ?>
 
-        <?php if (trim((string) $topicContent['classical_reference'])): ?>
-          <div class="card mb-1">
-            <h2>पारम्परिक स्रोत</h2>
-            <p><?= e($topicContent['classical_reference']) ?></p>
-          </div>
-        <?php endif; ?>
-
         <?php if ($remedies !== []): ?>
           <div class="card mb-1">
             <h2>उपाय</h2>

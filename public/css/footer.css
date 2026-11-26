@@ -112,6 +112,13 @@
   border-radius: 2px;
   background: var(--accent);
 }
+
+/* देवनागरी शीर्षकमा letter-spacing कम — मात्रा/संयुक्ताक्षर नबिग्रियोस् */
+:lang(ne) .footer-col h2,
+:lang(ne) .footer-identity-text small {
+  letter-spacing: .01em;
+  text-transform: none;
+}
 .footer-col ul {
   list-style: none;
   margin: 0;
