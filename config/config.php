@@ -6,7 +6,11 @@ declare(strict_types=1);
 // credentials live in an encrypted env var instead of the repo. Local XAMPP
 // has no DATABASE_URL and falls back to the defaults below. Constants become
 // define() because the values are only known at runtime.
-$_dbUrl  = getenv('DATABASE_URL');
+$_dbUrl = getenv('DATABASE_URL');
+if (! is_string($_dbUrl) || $_dbUrl === '') {
+    // Some SAPIs expose injected variables only through $_ENV / $_SERVER.
+    $_dbUrl = $_ENV['DATABASE_URL'] ?? $_SERVER['DATABASE_URL'] ?? '';
+}
 $_dbPart = (is_string($_dbUrl) && $_dbUrl !== '') ? parse_url($_dbUrl) : null;
 
 if (is_array($_dbPart) && isset($_dbPart['host'], $_dbPart['path'])) {

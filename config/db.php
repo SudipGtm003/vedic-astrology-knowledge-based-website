@@ -22,9 +22,32 @@ function db(): PDO
             PDO::ATTR_STRINGIFY_FETCHES  => false,
         ]);
     } catch (PDOException $e) {
+        // Full reason goes to the server log (Logs tab on EthioDeploy); the
+        // visitor gets a safe, actionable hint that never includes the
+        // password or username.
         error_log('DB connection failed: ' . $e->getMessage());
         http_response_code(500);
-        exit('Database connection failed. Check config/config.php and that MySQL is running.');
+
+        $url = getenv('DATABASE_URL');
+        $url = is_string($url) ? $url : '';
+        $part = $url !== '' ? parse_url($url) : false;
+
+        if ($url === '') {
+            exit('Database connection failed: DATABASE_URL is not set. '
+                . 'Add a MySQL addon on the Addons tab, then redeploy. '
+                . '(Details: Logs tab.)');
+        }
+        if (! is_array($part) || ! isset($part['host'], $part['path'])) {
+            exit('Database connection failed: DATABASE_URL is set but has no host or database name. '
+                . '(Details: Logs tab.)');
+        }
+        exit(sprintf(
+            'Database connection failed: could not reach the database at %s:%s. '
+            . 'Check that the MySQL addon is running and that the app was redeployed after adding it. '
+            . '(Details: Logs tab.)',
+            DB_HOST,
+            DB_PORT
+        ));
     }
 
     return $pdo;
