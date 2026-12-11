@@ -2,10 +2,28 @@
 
 declare(strict_types=1);
 
-const DB_HOST = 'localhost';
-const DB_NAME = 'vedic_astrology_learn';
-const DB_USER = 'root';
-const DB_PASS = '';
+// DB connection: a 12-factor host (EthioDeploy) injects DATABASE_URL, so the
+// credentials live in an encrypted env var instead of the repo. Local XAMPP
+// has no DATABASE_URL and falls back to the defaults below. Constants become
+// define() because the values are only known at runtime.
+$_dbUrl  = getenv('DATABASE_URL');
+$_dbPart = (is_string($_dbUrl) && $_dbUrl !== '') ? parse_url($_dbUrl) : null;
+
+if (is_array($_dbPart) && isset($_dbPart['host'], $_dbPart['path'])) {
+    define('DB_HOST', (string) $_dbPart['host']);
+    define('DB_PORT', isset($_dbPart['port']) ? (string) (int) $_dbPart['port'] : '3306');
+    define('DB_NAME', ltrim((string) $_dbPart['path'], '/'));
+    // User and password arrive percent-encoded inside the URL.
+    define('DB_USER', isset($_dbPart['user']) ? rawurldecode((string) $_dbPart['user']) : '');
+    define('DB_PASS', isset($_dbPart['pass']) ? rawurldecode((string) $_dbPart['pass']) : '');
+} else {
+    define('DB_HOST', 'localhost');
+    define('DB_PORT', '3306');
+    define('DB_NAME', 'vedic_astrology_learn');
+    define('DB_USER', 'root');
+    define('DB_PASS', '');
+}
+unset($_dbUrl, $_dbPart);
 
 const SITE_NAME    = 'वैदिक ज्योतिष सिकाइ';
 const SITE_TAGLINE = 'Nepal-focused bilingual Jyotish learning platform';

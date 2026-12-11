@@ -2,21 +2,29 @@
 
 declare(strict_types=1);
 
-const SMTP_HOST = 'smtp.gmail.com';
-const SMTP_PORT = 465;
+// SMTP settings: environment variables first (EthioDeploy encrypted env vars —
+// SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS), then mail.local.php for local
+// development. Neither file is committed: mail.local.php is gitignored and the
+// env vars live in the dashboard. A missing value => empty constants =>
+// send_otp_email() fails gracefully (see the guard below) instead of exposing
+// anything. Note that config/ is only protected by .htaccess on Apache; nginx
+// (EthioDeploy) ignores it, but these files are PHP so a request executes them
+// and prints nothing.
+$_env_host = getenv('SMTP_HOST');
+$_env_port = getenv('SMTP_PORT');
+define('SMTP_HOST', (string) (is_string($_env_host) && $_env_host !== '' ? $_env_host : 'smtp.gmail.com'));
+define('SMTP_PORT', (int) (is_string($_env_port) && $_env_port !== '' ? $_env_port : 465));
 
-// Credentials live in mail.local.php (same directory) — never in tracked code.
-// config/.htaccess blocks all HTTP access to config/, so neither file is
-// reachable from the web.  Missing file => empty constants => send_otp_email()
-// fails gracefully (see the guard below) instead of exposing anything.
 $_mail_local = __DIR__ . '/mail.local.php';
 $_mail_creds = is_file($_mail_local) ? require $_mail_local : [];
 if (!is_array($_mail_creds)) {
     $_mail_creds = [];
 }
-define('SMTP_USER', (string) ($_mail_creds['user'] ?? ''));
-define('SMTP_PASS', (string) ($_mail_creds['pass'] ?? ''));
-unset($_mail_local, $_mail_creds);
+$_env_user = getenv('SMTP_USER');
+$_env_pass = getenv('SMTP_PASS');
+define('SMTP_USER', (string) (is_string($_env_user) && $_env_user !== '' ? $_env_user : ($_mail_creds['user'] ?? '')));
+define('SMTP_PASS', (string) (is_string($_env_pass) && $_env_pass !== '' ? $_env_pass : ($_mail_creds['pass'] ?? '')));
+unset($_env_host, $_env_port, $_mail_local, $_mail_creds, $_env_user, $_env_pass);
 
 require_once __DIR__ . '/../../lib/phpmailer/src/Exception.php';
 require_once __DIR__ . '/../../lib/phpmailer/src/PHPMailer.php';

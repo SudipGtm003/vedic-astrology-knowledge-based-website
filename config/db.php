@@ -12,7 +12,7 @@ function db(): PDO
         return $pdo;
     }
 
-    $dsn = sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', DB_HOST, DB_NAME);
+    $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', DB_HOST, DB_PORT, DB_NAME);
 
     try {
         $pdo = new PDO($dsn, DB_USER, DB_PASS, [
