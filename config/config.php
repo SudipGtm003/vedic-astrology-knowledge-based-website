@@ -2,32 +2,72 @@
 
 declare(strict_types=1);
 
-// DB connection: a 12-factor host (EthioDeploy) injects DATABASE_URL, so the
-// credentials live in an encrypted env var instead of the repo. Local XAMPP
-// has no DATABASE_URL and falls back to the defaults below. Constants become
-// define() because the values are only known at runtime.
-$_dbUrl = getenv('DATABASE_URL');
-if (! is_string($_dbUrl) || $_dbUrl === '') {
-    // Some SAPIs expose injected variables only through $_ENV / $_SERVER.
-    $_dbUrl = $_ENV['DATABASE_URL'] ?? $_SERVER['DATABASE_URL'] ?? '';
+// DB connection settings, in priority order:
+//   1. config/includes/db.local.php — shared hosting (cPanel / InfinityFree)
+//      injects nothing, so the host's credentials live in that one
+//      gitignored file. Create it ON THE HOST from db.local.example.php.
+//   2. DB_HOST / DB_PORT / DB_NAME / DB_USER / DB_PASS env vars, read from
+//      getenv(), then $_ENV / $_SERVER (Apache SetEnv lands in $_SERVER).
+//   3. DATABASE_URL — a 12-factor host (EthioDeploy MySQL addon) injects the
+//      whole connection string as an encrypted env var instead of the repo.
+//   4. Local XAMPP defaults.
+// Constants become define() because the values are only known at runtime.
+$_dbLocalFile = __DIR__ . '/includes/db.local.php';
+$_dbLocal = is_file($_dbLocalFile) ? require $_dbLocalFile : [];
+if (! is_array($_dbLocal)) {
+    $_dbLocal = [];
 }
-$_dbPart = (is_string($_dbUrl) && $_dbUrl !== '') ? parse_url($_dbUrl) : null;
 
-if (is_array($_dbPart) && isset($_dbPart['host'], $_dbPart['path'])) {
-    define('DB_HOST', (string) $_dbPart['host']);
-    define('DB_PORT', isset($_dbPart['port']) ? (string) (int) $_dbPart['port'] : '3306');
-    define('DB_NAME', ltrim((string) $_dbPart['path'], '/'));
-    // User and password arrive percent-encoded inside the URL.
-    define('DB_USER', isset($_dbPart['user']) ? rawurldecode((string) $_dbPart['user']) : '');
-    define('DB_PASS', isset($_dbPart['pass']) ? rawurldecode((string) $_dbPart['pass']) : '');
+$_dbEnv = static function (string $name): string {
+    $value = getenv($name);
+    if (is_string($value) && $value !== '') {
+        return $value;
+    }
+    $value = $_ENV[$name] ?? $_SERVER[$name] ?? '';
+    return is_string($value) ? $value : '';
+};
+
+$_dbPick = static function ($localValue, string $envName) use ($_dbEnv): string {
+    return (is_string($localValue) && $localValue !== '') ? $localValue : $_dbEnv($envName);
+};
+
+$_dbHost = $_dbPick($_dbLocal['host'] ?? null, 'DB_HOST');
+$_dbPort = $_dbPick($_dbLocal['port'] ?? null, 'DB_PORT');
+$_dbName = $_dbPick($_dbLocal['name'] ?? null, 'DB_NAME');
+$_dbUser = $_dbPick($_dbLocal['user'] ?? null, 'DB_USER');
+// The password may legitimately be empty (local XAMPP root), so an explicitly
+// present local value wins even when it is the empty string.
+$_dbPass = array_key_exists('pass', $_dbLocal)
+    ? (string) $_dbLocal['pass']
+    : $_dbEnv('DB_PASS');
+
+if ($_dbHost !== '' && $_dbName !== '' && $_dbUser !== '') {
+    define('DB_HOST', $_dbHost);
+    define('DB_PORT', (ctype_digit($_dbPort) && (int) $_dbPort > 0) ? $_dbPort : '3306');
+    define('DB_NAME', $_dbName);
+    define('DB_USER', $_dbUser);
+    define('DB_PASS', $_dbPass);
 } else {
-    define('DB_HOST', 'localhost');
-    define('DB_PORT', '3306');
-    define('DB_NAME', 'vedic_astrology_learn');
-    define('DB_USER', 'root');
-    define('DB_PASS', '');
+    $_dbUrl = $_dbEnv('DATABASE_URL');
+    $_dbPart = $_dbUrl !== '' ? parse_url($_dbUrl) : null;
+
+    if (is_array($_dbPart) && isset($_dbPart['host'], $_dbPart['path'])) {
+        define('DB_HOST', (string) $_dbPart['host']);
+        define('DB_PORT', isset($_dbPart['port']) ? (string) (int) $_dbPart['port'] : '3306');
+        define('DB_NAME', ltrim((string) $_dbPart['path'], '/'));
+        // User and password arrive percent-encoded inside the URL.
+        define('DB_USER', isset($_dbPart['user']) ? rawurldecode((string) $_dbPart['user']) : '');
+        define('DB_PASS', isset($_dbPart['pass']) ? rawurldecode((string) $_dbPart['pass']) : '');
+    } else {
+        define('DB_HOST', 'localhost');
+        define('DB_PORT', '3306');
+        define('DB_NAME', 'vedic_astrology_learn');
+        define('DB_USER', 'root');
+        define('DB_PASS', '');
+    }
+    unset($_dbUrl, $_dbPart);
 }
-unset($_dbUrl, $_dbPart);
+unset($_dbLocalFile, $_dbLocal, $_dbEnv, $_dbPick, $_dbHost, $_dbPort, $_dbName, $_dbUser, $_dbPass);
 
 const SITE_NAME    = 'वैदिक ज्योतिष सिकाइ';
 const SITE_TAGLINE = 'Nepal-focused bilingual Jyotish learning platform';

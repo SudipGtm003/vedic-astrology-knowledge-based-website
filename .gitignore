@@ -1,6 +1,9 @@
 # Secrets stay local. On EthioDeploy they are supplied as encrypted env vars
-# (SMTP_USER / SMTP_PASS) — see config/includes/mail.php.
+# (SMTP_USER / SMTP_PASS) — see config/includes/mail.php. On shared hosting
+# (cPanel / InfinityFree) create this file on the host from
+# db.local.example.php instead — see config/config.php.
 config/includes/mail.local.php
+config/includes/db.local.php
 
 # SQL schema and seeds stay local: import them into the managed MySQL addon
 # from the EthioDeploy dashboard. nginx serves static files as-is (it ignores

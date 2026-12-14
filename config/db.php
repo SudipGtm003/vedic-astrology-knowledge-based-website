@@ -22,29 +22,31 @@ function db(): PDO
             PDO::ATTR_STRINGIFY_FETCHES  => false,
         ]);
     } catch (PDOException $e) {
-        // Full reason goes to the server log (Logs tab on EthioDeploy); the
-        // visitor gets a safe, actionable hint that never includes the
-        // password or username.
+        // Full reason goes to the server error log; the visitor gets a safe,
+        // actionable hint that never includes the password or username.
         error_log('DB connection failed: ' . $e->getMessage());
         http_response_code(500);
 
         $url = getenv('DATABASE_URL');
         $url = is_string($url) ? $url : '';
         $part = $url !== '' ? parse_url($url) : false;
+        $configured = DB_HOST !== 'localhost' || DB_NAME !== 'vedic_astrology_learn';
 
-        if ($url === '') {
-            exit('Database connection failed: DATABASE_URL is not set. '
-                . 'Add a MySQL addon on the Addons tab, then redeploy. '
-                . '(Details: Logs tab.)');
+        if (! $configured && $url === '') {
+            exit('Database connection failed: database is not configured on this host. '
+                . 'EthioDeploy: add a MySQL addon, then redeploy. '
+                . 'cPanel/InfinityFree: create config/includes/db.local.php on the host '
+                . '(see db.local.example.php in the repo), then reload. '
+                . '(Details: server error log.)');
         }
-        if (! is_array($part) || ! isset($part['host'], $part['path'])) {
+        if ($url !== '' && (! is_array($part) || ! isset($part['host'], $part['path']))) {
             exit('Database connection failed: DATABASE_URL is set but has no host or database name. '
-                . '(Details: Logs tab.)');
+                . '(Details: server error log.)');
         }
         exit(sprintf(
             'Database connection failed: could not reach the database at %s:%s. '
-            . 'Check that the MySQL addon is running and that the app was redeployed after adding it. '
-            . '(Details: Logs tab.)',
+            . 'Check the host, database name, username and password are exactly as shown '
+            . 'in the hosting panel, and that the database still exists.',
             DB_HOST,
             DB_PORT
         ));
