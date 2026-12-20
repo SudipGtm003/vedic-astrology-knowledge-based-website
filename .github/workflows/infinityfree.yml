@@ -1,0 +1,107 @@
+name: Deploy to InfinityFree
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infinityfree-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Select website files and check PHP syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/site"
+          git ls-files -z -- '*.php' 'public/*' | while IFS= read -r -d '' file; do
+            case "$file" in
+              *.local.php|*.example.php|config/config.php|*/.*|.*|*/*/.*) continue ;;
+            esac
+            [[ -f "$file" && ! -L "$file" ]]
+            if [[ "$file" =~ ^([a-zA-Z0-9_-]+\.php|(views|lib|config/includes|public)/[a-zA-Z0-9_./-]+\.php|config/db\.php|public/[a-zA-Z0-9_./-]+\.(css|js|png|jpe?g|svg|webp|gif|ico|woff2?|ttf))$ ]]; then
+              if [[ "$file" == *.php ]]; then php -l "$file" >/dev/null; fi
+              cp --parents "$file" "$RUNNER_TEMP/site/"
+            fi
+          done
+          test -f "$RUNNER_TEMP/site/index.php"
+          test -f "$RUNNER_TEMP/site/views/learn.php"
+
+      - name: Upload changed files over verified FTPS
+        env:
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        shell: python
+        run: |
+          import ftplib, hashlib, io, json, os, pathlib, ssl, sys, time
+          user, password = os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD']
+          if not user or not password:
+              sys.exit('Set FTP_USERNAME and FTP_PASSWORD in repository Actions secrets, then run this workflow again.')
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'site'
+          files = {p.relative_to(root).as_posix(): p for p in root.rglob('*') if p.is_file()}
+          hashes = {k: hashlib.sha256(p.read_bytes()).hexdigest() for k,p in files.items()}
+          manifest = 'config/deploy-hashes.json'
+          for attempt in range(3):
+              ftp = ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=45)
+              try:
+                  ftp.connect('ftpupload.net', 21)
+                  ftp.login(user, password)
+                  ftp.prot_p()
+                  ftp.cwd('/htdocs')
+                  # Refuse to publish to an unconfigured hosting account.
+                  ftp.voidcmd('TYPE I')
+                  if not ftp.size('config/includes/db.local.php'):
+                      sys.exit('Missing host database configuration.')
+                  buf = io.BytesIO()
+                  try:
+                      ftp.retrbinary('RETR ' + manifest, buf.write)
+                  except ftplib.error_perm as exc:
+                      if not str(exc).startswith('550'):
+                          raise
+                  try:
+                      old = json.loads(buf.getvalue())
+                  except ValueError:
+                      old = {}
+                  made = set()
+                  count = 0
+                  for name, path in sorted(files.items(), key=lambda item: item[0]=='index.php'):
+                      if old.get(name) == hashes[name]:
+                          continue
+                      parent = pathlib.PurePosixPath(name).parent
+                      for folder in [*reversed(parent.parents), parent]:
+                          if str(folder) != '.' and str(folder) not in made:
+                              try:
+                                  ftp.cwd(str(folder))
+                                  ftp.cwd('/htdocs')
+                              except ftplib.error_perm:
+                                  ftp.mkd(str(folder))
+                              made.add(str(folder))
+                      with path.open('rb') as stream:
+                          ftp.storbinary('STOR ' + name, stream)
+                      if ftp.size(name) != path.stat().st_size:
+                          raise OSError('Upload size mismatch')
+                      count += 1
+                  ftp.storbinary('STOR ' + manifest, io.BytesIO(json.dumps(hashes).encode()))
+                  print(f'Uploaded {count} of {len(files)} files. No remote files deleted.')
+                  break
+              except (ftplib.error_perm, ssl.SSLCertVerificationError) as exc:
+                  sys.exit('FTPS rejected the request: ' + type(exc).__name__ + ' ' + str(exc)[:3])
+              except ftplib.all_errors as exc:
+                  if attempt == 2:
+                      sys.exit('FTPS transfer failed: ' + type(exc).__name__)
+                  time.sleep(10)
+              finally:
+                  ftp.close()
