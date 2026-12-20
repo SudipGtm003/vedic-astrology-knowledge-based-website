@@ -54,54 +54,79 @@ jobs:
           files = {p.relative_to(root).as_posix(): p for p in root.rglob('*') if p.is_file()}
           hashes = {k: hashlib.sha256(p.read_bytes()).hexdigest() for k,p in files.items()}
           manifest = 'config/deploy-hashes.json'
-          for attempt in range(3):
-              ftp = ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=45)
+          ftp = None
+          def transfer(label, operation):
+              global ftp
+              for attempt in range(5):
+                  try:
+                      if ftp is None:
+                          ftp = ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=45)
+                          ftp.connect('ftpupload.net', 21)
+                          ftp.login(user, password)
+                          ftp.prot_p()
+                          ftp.cwd('/htdocs')
+                          ftp.voidcmd('TYPE I')
+                          if not ftp.size('config/includes/db.local.php'):
+                              sys.exit('Missing host database configuration.')
+                      return operation(ftp)
+                  except (ftplib.error_perm, ssl.SSLCertVerificationError) as exc:
+                      sys.exit(f'{label}: {type(exc).__name__} {str(exc)[:3]}')
+                  except ftplib.all_errors as exc:
+                      print(f'{label}: {type(exc).__name__}. Reconnecting.', flush=True)
+                      if ftp is not None:
+                          ftp.close()
+                      ftp = None
+                      if attempt == 4:
+                          sys.exit('Transfer failed after five attempts.')
+                      time.sleep(2 ** attempt)
+
+          def read_manifest(conn):
+              buf = io.BytesIO()
               try:
-                  ftp.connect('ftpupload.net', 21)
-                  ftp.login(user, password)
-                  ftp.prot_p()
-                  ftp.cwd('/htdocs')
-                  # Refuse to publish to an unconfigured hosting account.
-                  ftp.voidcmd('TYPE I')
-                  if not ftp.size('config/includes/db.local.php'):
-                      sys.exit('Missing host database configuration.')
-                  buf = io.BytesIO()
-                  try:
-                      ftp.retrbinary('RETR ' + manifest, buf.write)
-                  except ftplib.error_perm as exc:
-                      if not str(exc).startswith('550'):
-                          raise
-                  try:
-                      old = json.loads(buf.getvalue())
-                  except ValueError:
-                      old = {}
-                  made = set()
-                  count = 0
-                  for name, path in sorted(files.items(), key=lambda item: item[0]=='index.php'):
-                      if old.get(name) == hashes[name]:
-                          continue
-                      parent = pathlib.PurePosixPath(name).parent
-                      for folder in [*reversed(parent.parents), parent]:
-                          if str(folder) != '.' and str(folder) not in made:
-                              try:
-                                  ftp.cwd(str(folder))
-                                  ftp.cwd('/htdocs')
-                              except ftplib.error_perm:
-                                  ftp.mkd(str(folder))
-                              made.add(str(folder))
-                      with path.open('rb') as stream:
-                          ftp.storbinary('STOR ' + name, stream)
-                      if ftp.size(name) != path.stat().st_size:
-                          raise OSError('Upload size mismatch')
-                      count += 1
-                  ftp.storbinary('STOR ' + manifest, io.BytesIO(json.dumps(hashes).encode()))
-                  print(f'Uploaded {count} of {len(files)} files. No remote files deleted.')
-                  break
-              except (ftplib.error_perm, ssl.SSLCertVerificationError) as exc:
-                  sys.exit('FTPS rejected the request: ' + type(exc).__name__ + ' ' + str(exc)[:3])
-              except ftplib.all_errors as exc:
-                  if attempt == 2:
-                      sys.exit('FTPS transfer failed: ' + type(exc).__name__)
-                  time.sleep(10)
-              finally:
-                  ftp.close()
+                  conn.retrbinary('RETR ' + manifest, buf.write)
+              except ftplib.error_perm as exc:
+                  if not str(exc).startswith('550'):
+                      raise
+              try:
+                  data = json.loads(buf.getvalue())
+                  return data if isinstance(data, dict) else {}
+              except ValueError:
+                  return {}
+
+          def store(conn, name, payload):
+              conn.storbinary('STOR ' + name, io.BytesIO(payload), blocksize=65536)
+              if conn.size(name) != len(payload):
+                  raise OSError('Upload size mismatch')
+
+          def ensure_dir(conn, folder):
+              try:
+                  conn.cwd(folder)
+              except ftplib.error_perm:
+                  conn.mkd(folder)
+              else:
+                  conn.cwd('/htdocs')
+
+          old = transfer('Read deployment state', read_manifest)
+          def checkpoint():
+              transfer('Save deployment state', lambda c: store(c, manifest, json.dumps(old).encode()))
+
+          made = set()
+          pending = [k for k in hashes if old.get(k) != hashes[k]]
+          print(f'{len(pending)} files to upload.', flush=True)
+          for i, name in enumerate(sorted(pending, key=lambda k: k == 'index.php'), 1):
+              parent = pathlib.PurePosixPath(name).parent
+              for folder in [*reversed(parent.parents), parent]:
+                  if str(folder) != '.' and folder not in made:
+                      transfer(str(folder), lambda c: ensure_dir(c, str(folder)))
+                      made.add(folder)
+              payload = files[name].read_bytes()
+              transfer(name, lambda c: store(c, name, payload))
+              old[name] = hashes[name]
+              if i % 25 == 0:
+                  checkpoint()
+                  print(f'{i}/{len(pending)} uploaded and verified.', flush=True)
+          if old != hashes or pending:
+              old = hashes
+              checkpoint()
+          ftp.close()
+          print(f'Uploaded {len(pending)} of {len(files)} files. No remote files deleted.')
