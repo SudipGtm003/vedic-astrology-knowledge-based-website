@@ -16,7 +16,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -40,6 +40,12 @@ jobs:
           test -f "$RUNNER_TEMP/site/index.php"
           test -f "$RUNNER_TEMP/site/views/learn.php"
 
+      - name: Prepare image validation
+        run: |
+          python -m venv "$RUNNER_TEMP/validation"
+          "$RUNNER_TEMP/validation/bin/python" -m pip install --only-binary=:all: Pillow==12.2.0
+          echo "$RUNNER_TEMP/validation/bin" >> "$GITHUB_PATH"
+
       - name: Upload changed files over verified FTPS
         env:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -47,6 +53,7 @@ jobs:
         shell: python
         run: |
           import ftplib, hashlib, io, json, os, pathlib, ssl, sys, time
+          from PIL import Image, ImageChops
           user, password = os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD']
           if not user or not password:
               sys.exit('Set FTP_USERNAME and FTP_PASSWORD in repository Actions secrets, then run this workflow again.')
@@ -95,8 +102,19 @@ jobs:
 
           def store(conn, name, payload):
               conn.storbinary('STOR ' + name, io.BytesIO(payload), blocksize=65536)
-              if conn.size(name) != len(payload):
+              if conn.size(name) == len(payload):
+                  return
+              if not name.lower().endswith(('.png', '.jpg', '.jpeg')):
                   raise OSError('Upload size mismatch')
+              data = io.BytesIO()
+              conn.retrbinary('RETR ' + name, data.write)
+              with Image.open(io.BytesIO(payload)) as local, Image.open(data) as remote:
+                  if local.size != remote.size or local.format != remote.format:
+                      raise OSError('Image shape mismatch')
+                  diff = ImageChops.difference(local.convert('RGBA'), remote.convert('RGBA'))
+                  if any(high > 1 for low, high in diff.getextrema()):
+                      raise OSError('Image pixel mismatch')
+                  print(f'Verified re-encoded image {name}', flush=True)
 
           def ensure_dir(conn, folder):
               try:
