@@ -53,7 +53,7 @@ jobs:
         shell: python
         run: |
           import ftplib, hashlib, io, json, os, pathlib, ssl, sys, time
-          from PIL import Image, ImageChops
+          from PIL import Image, ImageChops, ImageStat
           user, password = os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD']
           if not user or not password:
               sys.exit('Set FTP_USERNAME and FTP_PASSWORD in repository Actions secrets, then run this workflow again.')
@@ -112,7 +112,11 @@ jobs:
                   if local.size != remote.size or local.format != remote.format:
                       raise OSError('Image shape mismatch')
                   diff = ImageChops.difference(local.convert('RGBA'), remote.convert('RGBA'))
-                  if any(high > 1 for low, high in diff.getextrema()):
+                  if local.format == 'JPEG':
+                      # JPEG recompression can introduce isolated channel differences.
+                      if max(ImageStat.Stat(diff).rms) > 2 or max(v for _, v in diff.getextrema()) > 32:
+                          raise OSError('JPEG content mismatch')
+                  elif any(high > 1 for low, high in diff.getextrema()):
                       raise OSError('Image pixel mismatch')
                   print(f'Verified re-encoded image {name}', flush=True)
 
