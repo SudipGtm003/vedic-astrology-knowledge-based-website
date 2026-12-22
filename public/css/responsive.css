@@ -1,4 +1,4 @@
-/* responsive.css - ALL @media rules (mobile / tablet / desktop / print / reduced-motion), original document order */
+﻿/* responsive.css - ALL @media rules (mobile / tablet / desktop / print / reduced-motion), original document order */
 @media (min-width: 1121px) {
   .header-inner { min-height: 60px; padding-block: 0; gap: .5rem; }
   .main-nav { align-self: stretch; align-items: stretch; gap: .5rem; }
@@ -8,7 +8,7 @@
     padding-inline: .8rem;
     font-size: .9rem;
     font-weight: 500;
-    border-bottom-width: 2px; /* active को underline bar कायम राख्न */
+    border-bottom-width: 2px; /* active à¤•à¥‹ underline bar à¤•à¤¾à¤¯à¤® à¤°à¤¾à¤–à¥à¤¨ */
     transition: background .12s ease, color .12s ease, border-color .12s ease;
   }
   .nav-link:hover,
@@ -31,7 +31,7 @@
 @media (min-width: 1121px) {
   .dropdown {
     position: fixed;
-    top: 61px; /* header = 60px + 1px border — dropdown header ठीक तल */
+    top: 61px; /* header = 60px + 1px border â€” dropdown header à¤ à¥€à¤• à¤¤à¤² */
     left: 0;
     right: 0;
     min-width: 0;
@@ -149,6 +149,7 @@
   .header-search { order: 2; margin-left: auto; }
   .header-search input[type="search"] { width: 130px; }
   .nav-toggle { display: flex; order: 4; }
+  .nav-toggle { display: flex; order: 4; margin-left: 0; }
 
   .main-nav {
     order: 5;
@@ -159,18 +160,32 @@
     gap: 0;
     border-top: 1px solid var(--line);
     padding-top: .35rem;
-    max-height: calc(100vh - 120px); /* header 61px + header-actions को ठाउँ */
+    max-height: calc(100vh - 120px);
     overflow-y: auto;
   }
   .header-actions {
+    order: 3;
+    width: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .header-actions > :not(.lang-toggle) { display: none; }
+  .site-header.nav-open .main-nav { display: flex; }
+  .site-header.nav-open .header-actions {
+    display: flex;
     order: 6;
     width: 100%;
-    display: none;
     flex-wrap: wrap;
+    margin-left: 0;
     padding-bottom: .6rem;
+    border-top: 1px solid var(--line);
+    padding-top: .6rem;
   }
-  .site-header.nav-open .main-nav,
-  .site-header.nav-open .header-actions { display: flex; }
+  .site-header.nav-open .header-actions > :not(.lang-toggle) { display: inline-flex; }
 
   .nav-item { width: 100%; display: block; position: relative; }
   .nav-link {

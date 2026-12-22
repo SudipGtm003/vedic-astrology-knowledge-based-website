@@ -238,11 +238,11 @@ function run_search(string $query, int $limit = 30): array
 function search_label(string $type): string
 {
     return match ($type) {
-        'topic'   => 'विषय',
-        'combo'   => 'संयोजन',
-        'course'  => 'पाठ्यक्रम',
-        'lesson'  => 'पाठ',
-        'mantra'  => 'मन्त्र',
-        default   => 'जानकारी',
+        'topic'   => bilingual_value('विषय', 'Topic'),
+        'combo'   => bilingual_value('संयोजन', 'Combination'),
+        'course'  => bilingual_value('पाठ्यक्रम', 'Course'),
+        'lesson'  => bilingual_value('पाठ', 'Lesson'),
+        'mantra'  => bilingual_value('मन्त्र', 'Mantra'),
+        default   => bilingual_value('सामग्री', 'Content'),
     };
 }

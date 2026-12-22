@@ -2,11 +2,43 @@
 
 declare(strict_types=1);
 
+function handle_lang_switch(): void
+{
+    if (!isset($_GET['lang'])) {
+        return;
+    }
+
+    $lang = $_GET['lang'];
+    if ($lang !== 'en' && $lang !== 'np') {
+        return;
+    }
+
+    $_SESSION['lang'] = $lang;
+    $cookiePath = function_exists('base_path') ? base_path() : '/';
+    setcookie('val_lang', $lang, [
+        'expires'  => time() + 60 * 60 * 24 * 365,
+        'path'     => $cookiePath !== '' ? $cookiePath : '/',
+        'samesite' => 'Lax',
+        'httponly' => false,
+    ]);
+
+    $params = $_GET;
+    unset($params['lang']);
+    $path = strtok((string) ($_SERVER['REQUEST_URI'] ?? ''), '?') ?: (string) ($_SERVER['SCRIPT_NAME'] ?? '/');
+    $qs   = http_build_query($params);
+
+    header('Location: ' . $path . ($qs !== '' ? '?' . $qs : ''));
+    exit;
+}
+
 function current_lang(): string
 {
-    
-    return 'np';
+    $lang = $_SESSION['lang'] ?? ($_COOKIE['val_lang'] ?? 'np');
+
+    return $lang === 'en' ? 'en' : 'np';
 }
+
+handle_lang_switch();
 
 function bilingual(?string $np, ?string $en, bool $block = true): string
 {

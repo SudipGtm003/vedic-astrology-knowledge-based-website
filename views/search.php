@@ -14,18 +14,18 @@ if ($query !== '') {
     $results = run_search($query);
 }
 
-$pageTitle = $query !== '' ? 'खोज: ' . $query : 'खोज';
+$pageTitle = $query !== '' ? bilingual_value('खोज: ', 'Search: ') . $query : bilingual_value('खोज', 'Search');
 require __DIR__ . '/../config/includes/header.php';
 ?>
 
 <div class="page-head">
-  <h1>खोज</h1>
-  <p class="muted">विषय, संयोजन र पाठ्यक्रममा खोज्नुहोस्।</p>
+  <h1><?= e(bilingual_value('खोज', 'Search')) ?></h1>
+  <p class="muted"><?= e(bilingual_value('विषय, पाठ र कुण्डली संयोजन खोज्नुहोस्।', 'Search topics, lessons, and chart combinations.')) ?></p>
 </div>
 
 <form class="search-form search-form-lg" method="get" action="<?= e($base) ?>views/search.php">
-  <input type="search" name="q" value="<?= e($query) ?>" placeholder="खोज शब्द लेख्नुहोस्…" aria-label="खोज शब्द" autofocus>
-  <button type="submit">खोज्नु</button>
+  <input type="search" name="q" value="<?= e($query) ?>" placeholder="<?= e(bilingual_value('यहाँ खोज्नुहोस्...', 'Search here...')) ?>" aria-label="<?= e(bilingual_value('खोज', 'Search')) ?>" autofocus>
+  <button type="submit"><?= e(bilingual_value('खोज्नुहोस्', 'Search')) ?></button>
 </form>
 
 <?php if ($query === ''): ?>
@@ -35,16 +35,16 @@ require __DIR__ . '/../config/includes/header.php';
 
 <?php elseif ($results === []): ?>
   <div class="card">
-    <p class="muted">"<?php echo e($query); ?>" को लागि कुनै नतिजा भेटिएन।</p>
+    <p class="muted">"<?php echo e($query); ?>" <?= e(bilingual_value(' का लागि कुनै नतिजा भेटिएन।', ' — no results found.')) ?></p>
     <ul class="plain">
       <li>अर्को सानो शब्द प्रयोग गर्नुहोस्</li>
-      <li>नेपाली वा अंग्रेजी दुवैमा खोज्न सक्नुहुन्छ</li>
+      <li><?= e(bilingual_value('नेपाली वा अंग्रेजी शब्दमा खोज्न सकिन्छ।', 'You can search in Nepali or English.')) ?></li>
       <li>संस्कृत नामले पनि खोज्न सक्छ (जस्तै: <em>Guru</em>, <em>Karma</em>)</li>
     </ul>
   </div>
 
 <?php else: ?>
-  <p class="muted"><?= count($results) ?> नतिजा भेटियो</p>
+  <p class="muted"><?= count($results) ?> <?= e(bilingual_value('नतिजा भेटियो', 'results found')) ?></p>
 
   <div class="grid grid-2">
     <?php foreach ($results as $r): ?>

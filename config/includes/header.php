@@ -105,12 +105,21 @@ $section = $isHome ? 'home' : ($currentFile === 'mantras.php' ? 'mantras' : '');
     </nav>
 
     <div class="header-actions">
+      <?php
+        $nextLang   = current_lang() === 'en' ? 'np' : 'en';
+        $langParams = $_GET;
+        $langParams['lang'] = $nextLang;
+        $langQs   = http_build_query($langParams);
+        $langHref = strtok((string) ($_SERVER['REQUEST_URI'] ?? ''), '?') . ($langQs !== '' ? '?' . $langQs : '');
+        $langLabel = $nextLang === 'en' ? 'EN' : 'नेपाली';
+      ?>
+      <a class="btn btn-ghost lang-toggle" href="<?= e($langHref) ?>" aria-label="<?= e($nextLang === 'en' ? 'Switch to English' : 'नेपालीमा बदल्नुहोस्') ?>" title="<?= e($nextLang === 'en' ? 'English' : 'नेपाली') ?>"><?= e($langLabel) ?></a>
       <?php if (is_logged_in()): ?>
         <a class="btn btn-ghost" href="<?= e($base . home_link_for_role()) ?>"><?= e(bilingual_value('मेरो सिकाइ', 'My Learning')) ?></a>
         <a class="btn btn-ghost" href="<?= e($base) ?>profile.php"><?= e(bilingual_value('प्रोफाइल', 'Profile')) ?></a>
         <a class="btn btn-primary" href="<?= e($base) ?>logout.php"><?= e(bilingual_value('लगआउट', 'Logout')) ?></a>
       <?php else: ?>
-        <a class="btn btn-primary" href="<?= e($base) ?>login.php">लगइन</a>
+        <a class="btn btn-primary" href="<?= e($base) ?>login.php"><?= e(bilingual_value('लगइन', 'Login')) ?></a>
       <?php endif; ?>
     </div>
 

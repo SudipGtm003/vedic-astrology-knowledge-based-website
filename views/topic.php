@@ -150,10 +150,10 @@ require __DIR__ . '/../config/includes/header.php';
 
 <div class="layout">
   <aside class="sidebar sidebar-scroll-wrap">
-    <h2>विषय सूची</h2>
+    <h2><?= e(bilingual_value('विषय सूची', 'Topics')) ?></h2>
 
     <form class="search-form" onsubmit="return false">
-      <input type="search" id="sidebar-filter" placeholder="फिल्टर…" aria-label="Filter topics">
+      <input type="search" id="sidebar-filter" placeholder="<?= e(bilingual_value('खोज्नुहोस्...', 'Search...')) ?>" aria-label="<?= e(bilingual_value('विषय फिल्टर', 'Filter topics')) ?>">
     </form>
 
     <div class="sidebar-scroll">
@@ -165,7 +165,7 @@ require __DIR__ . '/../config/includes/header.php';
         <li>
           <button type="button" class="side-group-head<?= $groupOpen ? ' is-active' : '' ?>"
                   aria-expanded="<?= $groupOpen ? 'true' : 'false' ?>">
-            <span><?= e($cat['np']) ?></span>
+            <span><?= e(bilingual_value($cat['np'], $cat['en'])) ?></span>
             <span class="muted"><?= count($cat['topics']) ?></span>
             <svg class="side-caret" viewBox="0 0 12 12" width="10" height="10"
                  aria-hidden="true" focusable="false">
@@ -195,16 +195,16 @@ require __DIR__ . '/../config/includes/header.php';
     <?php if ($mode === 'listing'): ?>
       <div class="page-head">
         <div class="breadcrumb">
-          <a href="learn.php">गृह</a> / <?= e($category['name_np']) ?>
+          <a href="learn.php"><?= e(bilingual_value('गृह', 'Home')) ?></a> / <?= e(bilingual_value($category['name_np'], $category['name_en'])) ?>
         </div>
-        <h1><?= e($category['name_np']) ?></h1>
+        <h1><?= e(bilingual_value($category['name_np'], $category['name_en'])) ?></h1>
         <p class="muted">
-          <?= count($listing) ?> विषय उपलब्ध
+          <?= count($listing) ?> <?= e(bilingual_value('विषय उपलब्ध', 'topics available')) ?>
         </p>
       </div>
 
       <?php if ($listing === []): ?>
-        <div class="card"><p class="muted">यो श्रेणीमा अहिले कुनै विषय छैन।</p></div>
+        <div class="card"><p class="muted"><?= e(bilingual_value('यो श्रेणीमा अहिले कुनै विषय छैन।', 'No topics in this category yet.')) ?></p></div>
       <?php endif; ?>
 
       <div class="grid grid-3">
@@ -233,15 +233,15 @@ require __DIR__ . '/../config/includes/header.php';
                alt="" width="72" height="72">
         <?php endif; ?>
         <div class="breadcrumb">
-          <a href="learn.php">गृह</a> /
-          <a href="?category=<?= e($topic['cat_code']) ?>"><?= e($topic['cat_np']) ?></a> /
-          <?= e($topic['name_np']) ?>
+          <a href="learn.php"><?= e(bilingual_value('गृह', 'Home')) ?></a> /
+          <a href="?category=<?= e($topic['cat_code']) ?>"><?= e(bilingual_value($topic['cat_np'], $topic['cat_en'])) ?></a> /
+          <?= e(bilingual_value($topic['name_np'], $topic['name_en'])) ?>
         </div>
         <h1><?= e($topic['name_np']) ?></h1>
 
         <?php if ($topic['sanskrit_name']): ?>
           <div class="sanskrit-block">
-            <span class="lang-hint">संस्कृत नाम</span>
+            <span class="lang-hint"><?= e(bilingual_value('संस्कृत नाम', 'Sanskrit name')) ?></span>
             <strong><?= e($topic['sanskrit_name']) ?></strong>
           </div>
         <?php endif; ?>
@@ -249,7 +249,7 @@ require __DIR__ . '/../config/includes/header.php';
 
       <?php if ($topicGallery !== []): ?>
         <div class="card mb-1">
-          <h2>रत्नका तस्बिरहरू</h2>
+          <h2><?= e(bilingual_value('रत्नका तस्बिरहरू', 'Gemstone photos')) ?></h2>
           <div class="topic-gallery">
             <?php foreach ($topicGallery as $galleryUrl): ?>
               <a class="topic-gallery-item" href="<?= e($galleryUrl) ?>" target="_blank" rel="noopener">
@@ -262,34 +262,34 @@ require __DIR__ . '/../config/includes/header.php';
 
       <?php if ($topicContent === null): ?>
         <div class="card">
-          <p class="muted">यो विषयको विवरण अहिले तयार हुँदैछ।</p>
+          <p class="muted"><?= e(bilingual_value('यो विषयको विवरण अहिले तयार हुँदैछ।', 'Details for this topic are being prepared.')) ?></p>
         </div>
       <?php else: ?>
 
         <?php if (trim((string) $topicContent['summary_np'])): ?>
           <div class="card mb-1">
-            <h2>परिचय</h2>
+            <h2><?= e(bilingual_value('परिचय', 'Introduction')) ?></h2>
             <?= bilingual($topicContent['summary_np'], $topicContent['summary_en']) ?>
           </div>
         <?php endif; ?>
 
         <?php if (trim((string) $topicContent['characteristics'])): ?>
           <div class="card mb-1">
-            <h2>विशेषताहरू</h2>
+            <h2><?= e(bilingual_value('विशेषताहरू', 'Characteristics')) ?></h2>
             <?= bi_paragraphs($topicContent['characteristics']) ?>
           </div>
         <?php endif; ?>
 
         <?php if (trim((string) $topicContent['effects'])): ?>
           <div class="card mb-1">
-            <h2>प्रभाव</h2>
+            <h2><?= e(bilingual_value('प्रभाव', 'Effects')) ?></h2>
             <?= bi_paragraphs($topicContent['effects']) ?>
           </div>
         <?php endif; ?>
 
         <?php if (trim((string) $topicContent['sanskrit_term'])): ?>
           <div class="sanskrit-block">
-            <span class="lang-hint">संस्कृत शब्दावली</span>
+            <span class="lang-hint"><?= e(bilingual_value('संस्कृत शब्दावली', 'Sanskrit terminology')) ?></span>
             <strong><?= e($topicContent['sanskrit_term']) ?></strong>
             <?php if (trim((string) $topicContent['sanskrit_meaning'])): ?>
               <p><?= e($topicContent['sanskrit_meaning']) ?></p>
@@ -299,7 +299,7 @@ require __DIR__ . '/../config/includes/header.php';
 
         <?php if ($remedies !== []): ?>
           <div class="card mb-1">
-            <h2>उपाय</h2>
+            <h2><?= e(bilingual_value('उपाय', 'Remedies')) ?></h2>
             <ul class="plain">
               <?php foreach ($remedies as $r): ?>
                 <li><?= e(bilingual_value($r['remedy_np'], $r['remedy_en'])) ?></li>
@@ -312,7 +312,7 @@ require __DIR__ . '/../config/includes/header.php';
 
       <?php if ($related !== []): ?>
         <div class="card">
-          <h2>सम्बन्धित विषय</h2>
+          <h2><?= e(bilingual_value('सम्बन्धित विषय', 'Related topics')) ?></h2>
           <div class="grid grid-4">
             <?php foreach ($related as $r): ?>
               <a class="card card-link" href="?slug=<?= e($r['slug']) ?>">

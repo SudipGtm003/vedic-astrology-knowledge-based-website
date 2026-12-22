@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/security.php';
+require_once __DIR__ . '/lang.php';
 require_once __DIR__ . '/../db.php';
 
 function attempt_login(string $email, string $password): array
@@ -13,11 +14,11 @@ function attempt_login(string $email, string $password): array
     );
 
     if ($user === null || !password_verify($password, $user['password_hash'])) {
-        return ['ok' => false, 'error' => 'Email or password is incorrect.'];
+        return ['ok' => false, 'error' => bilingual_value('इमेल वा पासवर्ड मिलेन।', 'Email or password is incorrect.')];
     }
 
     if ((int) $user['is_active'] !== 1) {
-        return ['ok' => false, 'error' => 'This account has been deactivated.'];
+        return ['ok' => false, 'error' => bilingual_value('यो खाता निष्क्रिय गरिएको छ।', 'This account has been deactivated.')];
     }
 
     if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
@@ -45,27 +46,27 @@ function attempt_register(string $name, string $email, string $phone, string $pa
     $errors = [];
 
     if (mb_strlen($name) < 3) {
-        $errors[] = 'Name must be at least 3 characters.';
+        $errors[] = bilingual_value('नाम कम्तीमा ३ अक्षरको हुनुपर्छ।', 'Name must be at least 3 characters.');
     }
 
     if (!is_valid_email($email)) {
-        $errors[] = 'Enter a valid email address.';
+        $errors[] = bilingual_value('मान्य इमेल ठेगाना हाल्नुहोस्।', 'Enter a valid email address.');
     } elseif (fetch_column('SELECT id FROM users WHERE email = :email', [':email' => $email]) !== null) {
-        $errors[] = 'That email is already registered.';
+        $errors[] = bilingual_value('यो इमेल पहिले नै दर्ता भइसकेको छ।', 'That email is already registered.');
     }
 
     if ($phone !== '' && !is_valid_phone_np($phone)) {
-        $errors[] = 'Nepali mobile number must be 10 digits starting with 98.';
+        $errors[] = bilingual_value('नेपाली मोबाइल नम्बर 98 बाट सुरु हुने १० अंकको हुनुपर्छ।', 'Nepali mobile number must be 10 digits starting with 98.');
     }
 
     if (mb_strlen($password) < PASSWORD_MIN_LEN) {
-        $errors[] = 'Password must be at least ' . PASSWORD_MIN_LEN . ' characters.';
+        $errors[] = bilingual_value('पासवर्ड कम्तीमा ' . PASSWORD_MIN_LEN . ' अक्षरको हुनुपर्छ।', 'Password must be at least ' . PASSWORD_MIN_LEN . ' characters.');
     } elseif (!preg_match('/[A-Za-z]/', $password) || !preg_match('/\d/', $password)) {
-        $errors[] = 'Password must contain both letters and numbers.';
+        $errors[] = bilingual_value('पासवर्डमा अक्षर र नम्बर दुवै हुनुपर्छ।', 'Password must contain both letters and numbers.');
     }
 
     if ($password !== $confirm) {
-        $errors[] = 'Passwords do not match.';
+        $errors[] = bilingual_value('पासवर्ड मिलेन।', 'Passwords do not match.');
     }
 
     if ($errors !== []) {

@@ -202,7 +202,7 @@ if ($mode === 'lesson') {
 } elseif ($mode === 'course') {
     $pageTitle = bilingual_value($course['title_np'], $course['title_en']);
 } else {
-    $pageTitle = 'ज्योतिष सिक्नुहोस्';
+    $pageTitle = bilingual_value('ज्योतिष सिक्नुहोस्', 'Learn Astrology');
 }
 
 $allCourses = fetch_all(
@@ -211,16 +211,16 @@ $allCourses = fetch_all(
 );
 
 $learnCards = [
-    ['कुण्डली कसरी पढ्ने', 'सुरुदेखि — आधारभूत प्रक्रिया र क्रम।', 'kundali-kasari-padhne'],
-    ['१२ राशि', 'प्रत्येकको स्वभाव, स्वामी, र विशेषताहरू।', 'rashi-parichay'],
-    ['२७ नक्षत्र', 'चन्द्रको आकाशीय गृह — नाम, स्वामी, विषयवस्तु।', 'nakshatra-parichay'],
-    ['९ ग्रह', 'सूर्यदेखि केतुसम्म — मनोविज्ञान र महत्त्व।', 'graha-parichay'],
-    ['१२ भाव', 'जीवनका १२ क्षेत्र — कसरी पढ्ने।', 'bhava-parichay'],
-    ['पञ्चाङ्ग', 'तिथि, नक्षत्र, योग, करण, वार।', 'panchanga-parichay'],
-    ['विंशोत्तरी दशा', '९ ग्रहीय अवधिको १२० वर्षे चक्र।', 'vimshottari-dasha'],
-    ['मुख्य योगहरू', 'गजकेसरी, राज, धन, र अरू महत्त्वपूर्ण योग।', 'mukhya-yogaharu'],
-    ['दृष्टि', 'ग्रहहरू अरू भावलाई कसरी हेर्छन्।', 'drishti'],
-    ['विशेष अवधारणा', 'उच्च, नीच, अस्त, वक्री, स्व-राशि — सबै।', 'vishesh-avdharana'],
+    ['कुण्डली कसरी पढ्ने', 'How to Read a Chart', 'सुरुदेखि — आधारभूत प्रक्रिया र क्रम।', 'From the beginning — basic process and order.', 'kundali-kasari-padhne'],
+    ['१२ राशि', '12 Rashis', 'प्रत्येकको स्वभाव, स्वामी, र विशेषताहरू।', 'Nature, ruler, and traits of each sign.', 'rashi-parichay'],
+    ['२७ नक्षत्र', '27 Nakshatras', 'चन्द्रको आकाशीय गृह — नाम, स्वामी, विषयवस्तु।', "The Moon's lunar mansions — names, lords, themes.", 'nakshatra-parichay'],
+    ['९ ग्रह', '9 Grahas', 'सूर्यदेखि केतुसम्म — मनोविज्ञान र महत्त्व।', 'From Sun to Ketu — psychology and significance.', 'graha-parichay'],
+    ['१२ भाव', '12 Bhavas', 'जीवनका १२ क्षेत्र — कसरी पढ्ने।', 'The 12 areas of life — how to read them.', 'bhava-parichay'],
+    ['पञ्चाङ्ग', 'Panchanga', 'तिथि, नक्षत्र, योग, करण, वार।', 'Tithi, nakshatra, yoga, karana, vara.', 'panchanga-parichay'],
+    ['विंशोत्तरी दशा', 'Vimshottari Dasha', '९ ग्रहीय अवधिको १२० वर्षे चक्र।', 'The 120-year cycle of 9 planetary periods.', 'vimshottari-dasha'],
+    ['मुख्य योगहरू', 'Major Yogas', 'गजकेसरी, राज, धन, र अरू महत्त्वपूर्ण योग।', 'Gajakesari, Raja, Dhana, and other key yogas.', 'mukhya-yogaharu'],
+    ['दृष्टि', 'Drishti (Aspects)', 'ग्रहहरू अरू भावलाई कसरी हेर्छन्।', 'How planets aspect other houses.', 'drishti'],
+    ['विशेष अवधारणा', 'Special Concepts', 'उच्च, नीच, अस्त, वक्री, स्व-राशि — सबै।', 'Exaltation, debilitation, combustion, retrograde, own sign.', 'vishesh-avdharana'],
 ];
 
 require __DIR__ . '/../config/includes/header.php';
@@ -229,28 +229,28 @@ require __DIR__ . '/../config/includes/header.php';
 <?php if ($mode === 'catalog'): ?>
 
   <div class="page-head">
-    <h1>ज्योतिष सिक्नुहोस्</h1>
-    <p class="muted">तल दिइएका हरेक खण्डले कुण्डलीको एउटा महत्त्वपूर्ण पाटो छुट्टै सिकाउँछ। क्रमशः पढ्नुहोस् — सजिलैसँग वैदिक ज्योतिषको आधार बुझ्न सकिनेछ।</p>
+    <h1><?= e(bilingual_value('ज्योतिष सिक्नुहोस्', 'Learn Astrology')) ?></h1>
+    <p class="muted"><?= e(bilingual_value('तल दिइएका हरेक खण्डले कुण्डलीको एउटा महत्त्वपूर्ण पाटो छुट्टै सिकाउँछ। क्रमशः पढ्नुहोस् — सजिलैसँग वैदिक ज्योतिषको आधार बुझ्न सकिनेछ।', 'Each section below teaches one important part of reading a chart. Read in order to build a solid foundation in Vedic astrology.')) ?></p>
   </div>
 
   <div class="grid grid-4">
     <?php foreach ($learnCards as $card): ?>
-      <a class="card card-link" href="?course=jyotish-siknuhos&lesson=<?= e($card[2]) ?>">
-        <div class="card-title"><?= e($card[0]) ?></div>
-        <p class="muted"><?= e($card[1]) ?></p>
+      <a class="card card-link" href="?course=jyotish-siknuhos&lesson=<?= e($card[4]) ?>">
+        <div class="card-title"><?= e(bilingual_value($card[0], $card[1])) ?></div>
+        <p class="muted"><?= e(bilingual_value($card[2], $card[3])) ?></p>
       </a>
     <?php endforeach; ?>
     <a class="card card-link" href="<?= e($base) ?>views/naam-juraune.php">
-      <div class="card-title">नाम जोड्ने तरिका</div>
-      <p class="muted">स्वरसिद्धान्त अनुसार नाम जोड्ने विधि — जन्म नक्षत्र, राशि र नामाक्षर तालिका सहित।</p>
+      <div class="card-title"><?= e(bilingual_value('नाम जोड्ने तरिका', 'How to Match Names')) ?></div>
+      <p class="muted"><?= e(bilingual_value('स्वरसिद्धान्त अनुसार नाम जोड्ने विधि — जन्म नक्षत्र, राशि र नामाक्षर तालिका सहित।', 'Name matching by sound principle — with birth nakshatra, rashi and syllable table.')) ?></p>
     </a>
   </div>
 
-  <h2 class="section-title mt-3"><span class="dot"></span>पाठ्यक्रमहरू</h2>
-  <p class="muted">व्यवस्थित पाठसहितको पाठ्यक्रम।</p>
+  <h2 class="section-title mt-3"><span class="dot"></span><?= e(bilingual_value('पाठ्यक्रमहरू', 'Courses')) ?></h2>
+  <p class="muted"><?= e(bilingual_value('व्यवस्थित पाठसहितको पाठ्यक्रम।', 'Structured courses with lessons.')) ?></p>
 
   <?php if ($allCourses === []): ?>
-    <div class="card"><p class="muted">अहिले कुनै पाठ्यक्रम उपलब्ध छैन।</p></div>
+    <div class="card"><p class="muted"><?= e(bilingual_value('अहिले कुनै पाठ्यक्रम उपलब्ध छैन।', 'No courses available right now.')) ?></p></div>
   <?php endif; ?>
 
   <div class="grid grid-2">
@@ -292,7 +292,7 @@ require __DIR__ . '/../config/includes/header.php';
       <?php endforeach; ?>
     </ul>
 
-    <p class="mt-1"><a href="<?= e($base) ?>views/learn.php" class="btn btn-ghost btn-sm">← सबै पाठ्यक्रम</a></p>
+    <p class="mt-1"><a href="<?= e($base) ?>views/learn.php" class="btn btn-ghost btn-sm">← <?= e(bilingual_value('सबै पाठ्यक्रम', 'All courses')) ?></a></p>
   </aside>
 
   <div class="content">
@@ -301,11 +301,11 @@ require __DIR__ . '/../config/includes/header.php';
 
       <div class="page-head">
         <div class="breadcrumb">
-          <a href="<?= e($base) ?>views/learn.php">पाठ्यक्रम</a> /
+          <a href="<?= e($base) ?>views/learn.php"><?= e(bilingual_value('पाठ्यक्रम', 'Courses')) ?></a> /
           <?= e(bilingual_value($course['title_np'], $course['title_en'])) ?>
         </div>
         <h1><?= e(bilingual_value($course['title_np'], $course['title_en'])) ?></h1>
-        <p class="muted"><?= count($lessons) ?> पाठ</p>
+        <p class="muted"><?= count($lessons) ?> <?= e(bilingual_value('पाठ', 'lessons')) ?></p>
       </div>
 
       <?php if (trim((string) $course['description'])): ?>
@@ -331,7 +331,7 @@ require __DIR__ . '/../config/includes/header.php';
 
       <div class="page-head">
         <div class="breadcrumb">
-          <a href="<?= e($base) ?>views/learn.php">पाठ्यक्रम</a> /
+          <a href="<?= e($base) ?>views/learn.php"><?= e(bilingual_value('पाठ्यक्रम', 'Courses')) ?></a> /
           <a href="?course=<?= e($course['slug']) ?>"><?= e(bilingual_value($course['title_np'], $course['title_en'])) ?></a> /
           <?= e(bilingual_value($lesson['title_np'], $lesson['title_en'])) ?>
         </div>
@@ -359,14 +359,14 @@ require __DIR__ . '/../config/includes/header.php';
               <input type="hidden" name="action" value="complete">
               <input type="hidden" name="course" value="<?= e($course['slug']) ?>">
               <input type="hidden" name="lesson_id" value="<?= (int) $lesson['id'] ?>">
-              <button type="submit" class="btn btn-primary">पाठ पूरा भयो भन्नुहोस्</button>
+              <button type="submit" class="btn btn-primary"><?= e(bilingual_value('पाठ पूरा भयो भन्नुहोस्', 'Mark lesson complete')) ?></button>
             </form>
           <?php elseif ($isDone): ?>
-            <span class="badge badge-on">यो पाठ पूरा भयो</span>
+            <span class="badge badge-on"><?= e(bilingual_value('यो पाठ पूरा भयो', 'Lesson completed')) ?></span>
           <?php endif; ?>
 
           <?php if ($next !== null): ?>
-            <a class="btn btn-ghost" href="?course=<?= e($course['slug']) ?>&lesson=<?= e($next['slug']) ?>">अर्को पाठ →</a>
+            <a class="btn btn-ghost" href="?course=<?= e($course['slug']) ?>&lesson=<?= e($next['slug']) ?>"><?= e(bilingual_value('अर्को पाठ →', 'Next lesson →')) ?></a>
           <?php endif; ?>
         </div>
       </div>
