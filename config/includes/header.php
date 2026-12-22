@@ -24,6 +24,7 @@ if ($currentCat === '' && $currentSlug !== '') {
 }
 
 $section = $isHome ? 'home' : ($currentFile === 'mantras.php' ? 'mantras' : '');
+$bodyClass = $section === 'mantras' ? 'mantra-page' : '';
 ?>
 <!DOCTYPE html>
 <html lang="<?= current_lang() === 'en' ? 'en' : 'ne' ?>">
@@ -33,10 +34,13 @@ $section = $isHome ? 'home' : ($currentFile === 'mantras.php' ? 'mantras' : '');
 <title><?= e($pageTitle) ?> — <?= e(SITE_NAME) ?></title>
 <meta name="description" content="<?= e(SITE_TAGLINE) ?>">
 <link rel="icon" type="image/png" href="<?= e($base) ?>public/img/om.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" href="<?= e($base) ?>public/fonts/Kalimati-Regular.ttf?v=2" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="<?= e($base) ?>public/css/main.css?v=<?= e(css_version()) ?>">
 </head>
-<body data-lang="<?= e(current_lang()) ?>">
+<body data-lang="<?= e(current_lang()) ?>"<?= $bodyClass !== '' ? ' class="' . e($bodyClass) . '"' : '' ?>>
 
 <header class="site-header">
   <div class="container header-inner">

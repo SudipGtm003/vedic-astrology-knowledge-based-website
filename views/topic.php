@@ -240,7 +240,7 @@ require __DIR__ . '/../config/includes/header.php';
         <h1><?= e($topic['name_np']) ?></h1>
 
         <?php if ($topic['sanskrit_name']): ?>
-          <div class="sanskrit-block">
+          <div class="sanskrit-block notranslate" translate="no">
             <span class="lang-hint"><?= e(bilingual_value('संस्कृत नाम', 'Sanskrit name')) ?></span>
             <strong><?= e($topic['sanskrit_name']) ?></strong>
           </div>
@@ -288,7 +288,7 @@ require __DIR__ . '/../config/includes/header.php';
         <?php endif; ?>
 
         <?php if (trim((string) $topicContent['sanskrit_term'])): ?>
-          <div class="sanskrit-block">
+          <div class="sanskrit-block notranslate" translate="no">
             <span class="lang-hint"><?= e(bilingual_value('संस्कृत शब्दावली', 'Sanskrit terminology')) ?></span>
             <strong><?= e($topicContent['sanskrit_term']) ?></strong>
             <?php if (trim((string) $topicContent['sanskrit_meaning'])): ?>

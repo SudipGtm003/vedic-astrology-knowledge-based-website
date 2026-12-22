@@ -29,13 +29,14 @@
   display: block;
   width: 96px;
   height: 96px;
-  object-fit: contain;
+  object-fit: cover;
   margin: 0 auto;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 50%;
   box-shadow: var(--shadow-1);
-  padding: 8px;
+  padding: 0;
+  overflow: hidden;
 }
 .mantra-block + .mantra-block {
   margin-top: 1.6rem;
