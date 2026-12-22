@@ -225,8 +225,6 @@ const VAL = (() => {
           ['चुनौतीहरू', bullets(reading.negative_effects)],
           ['उपाय', bullets(reading.remedies)]
         ];
-
-        source = '';
       }
 
       const html = `

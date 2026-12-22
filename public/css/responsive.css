@@ -111,6 +111,18 @@
 }
 
 
+/* Pages with the fixed left rail (views/learn.php course/lesson): start the
+   footer to the right of the rail so scrolling never slides it up over the
+   sidebar. The inner container is aligned with the main content column. */
+@media (min-width: 641px) {
+  body:has(.page-body > .layout) .site-footer { margin-left: 240px; }
+  body:has(.page-body > .layout) .site-footer .container {
+    width: min(1180px, calc(100% - 40px));
+    margin-left: 1.5rem;
+    margin-right: auto;
+  }
+}
+
 @media (max-width: 980px) {
   .footer-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-brand { grid-column: 1 / -1; max-width: 46ch; }
