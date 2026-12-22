@@ -1,64 +1,262 @@
-/* mantras.css - mantra page: toolbar, groups, detail blocks */
+﻿/* mantras.css - mantra page: warm ivory / antique gold / deep maroon theme */
 
+.mantra-page {
+  --m-ivory: #faf7f1;
+  --m-ivory-deep: #f3ede2;
+  --m-paper: #fffdf9;
+  --m-maroon: #6f2c2c;
+  --m-maroon-dark: #4f1d1d;
+  --m-maroon-soft: #8a3b35;
+  --m-gold: #b68a4c;
+  --m-gold-soft: #d8c29a;
+  --m-gold-pale: #f2e8d5;
+  --m-line: #e7dcc8;
+  --m-line-soft: #efe6d6;
+  --m-ink: #2c241d;
+  --m-muted: #6a5f56;
+  --m-shadow: 0 8px 24px rgba(74, 42, 24, 0.06);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(182, 138, 76, 0.08), transparent 34%),
+    radial-gradient(circle at 88% 10%, rgba(111, 44, 44, 0.05), transparent 28%),
+    linear-gradient(180deg, var(--m-ivory) 0%, #f7f2e9 100%);
+  color: var(--m-ink);
+}
 
-.mantra-toolbar {
+.mantra-page .page-body {
+  width: min(1100px, calc(100% - 40px));
+  padding-block: 2rem 3.25rem;
+}
+
+.mantra-page .page-head {
+  margin-bottom: 1.75rem;
+  padding: 1.5rem 150px 1.25rem 0;
+  border-bottom: 1px solid var(--m-line);
+}
+.mantra-page .page-head::after {
+  content: "";
+  display: block;
+  width: 140px;
+  height: 3px;
+  margin-top: 1rem;
+  background: linear-gradient(90deg, var(--m-gold), rgba(182, 138, 76, 0));
+  border-radius: 999px;
+}
+.mantra-page .page-head.has-artwork { padding-right: 150px; }
+.mantra-page .page-head h1 {
+  font-family: "Noto Serif Devanagari", "Kalimati", Georgia, serif;
+  color: var(--m-maroon-dark);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.3;
+  margin-bottom: .35rem;
+  letter-spacing: .01em;
+}
+.mantra-page .page-head .muted {
+  font-family: "Mukta", "Kalimati", Arial, sans-serif;
+  color: var(--m-muted);
+  font-size: 1rem;
+  line-height: 1.75;
+  max-width: 760px;
+}
+.mantra-page .breadcrumb {
+  font-family: "Mukta", "Kalimati", Arial, sans-serif;
+  color: #7a6a5a;
+  margin-bottom: .65rem;
+}
+.mantra-page .breadcrumb a { color: #7a5a44; }
+.mantra-page .breadcrumb a:hover { color: var(--m-maroon); }
+
+.mantra-page .page-head-artwork {
+  width: 112px;
+  height: 112px;
+  top: .25rem;
+  right: 0;
+  padding: 0;
+  background: radial-gradient(circle at 35% 30%, #fffdf8, #f0e3c8);
+  border: 2px solid var(--m-gold-soft);
+  box-shadow: 0 10px 28px rgba(74, 42, 24, 0.10), 0 0 0 6px rgba(182, 138, 76, 0.08);
+}
+
+/* cards / surfaces */
+.mantra-page .card {
+  background: var(--m-paper);
+  border: 1px solid var(--m-line);
+  box-shadow: var(--m-shadow);
+}
+.mantra-page .card-link:hover {
+  border-color: var(--m-gold-soft);
+  box-shadow: 0 10px 28px rgba(74, 42, 24, 0.10);
+}
+.mantra-page .card-title {
+  font-family: "Noto Serif Devanagari", "Kalimati", Georgia, serif;
+  color: var(--m-maroon-dark);
+}
+.mantra-page .muted {
+  font-family: "Mukta", "Kalimati", Arial, sans-serif;
+  color: var(--m-muted);
+}
+
+/* toolbar */
+.mantra-page .mantra-toolbar {
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin-bottom: 1.25rem;
+  margin: 0 0 1.25rem;
 }
-.mantra-toolbar input { max-width: 340px; }
-.mantra-toolbar .muted { white-space: nowrap; font-size: .875rem; }
+.mantra-page .mantra-toolbar input {
+  max-width: 360px;
+  background: #fffdfa;
+  border-color: var(--m-line);
+  font-family: "Mukta", "Kalimati", Arial, sans-serif;
+}
+.mantra-page .mantra-toolbar input:focus {
+  border-color: var(--m-gold);
+  box-shadow: 0 0 0 3px rgba(182, 138, 76, 0.10);
+}
+.mantra-page .mantra-toolbar .muted { white-space: nowrap; font-size: .92rem; }
 
-.mantra-group + .mantra-group { margin-top: .25rem; }
+.mantra-page .mantra-group { margin-bottom: 1.75rem; }
+.mantra-group + .mantra-page .mantra-group { margin-top: 0; }
 
-.mantra-badge {
-  display: inline-block;
-  padding: .05rem .55rem;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
-  color: var(--accent-dark);
-  font-size: .78rem;
-  font-weight: 700;
+/* section / group headings: maroon typography + golden divider (no pill) */
+.mantra-page .section-title {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  margin: 0 0 1rem;
+  font-family: "Noto Serif Devanagari", "Kalimati", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--m-maroon);
+  letter-spacing: .01em;
+}
+.mantra-page .section-title .dot { display: none; }
+.mantra-page .section-title::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, var(--m-gold-soft), rgba(216, 194, 154, 0));
+  margin-top: .2rem;
 }
 
-.mantra-detail { text-align: center; padding: 1.75rem 1.25rem; }
-.mantra-detail-art { margin: 0 auto .6rem; }
-.mantra-detail-art img {
+/* mantra detail */
+.mantra-page .mantra-detail {
+  text-align: center;
+  padding: 2rem 2rem 2.25rem;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(182, 138, 76, 0.07), transparent 42%),
+    var(--m-paper);
+}
+.mantra-page .mantra-detail-art { margin: 0 auto .75rem; }
+.mantra-page .mantra-detail-art img {
   display: block;
-  width: 96px;
-  height: 96px;
+  width: 112px;
+  height: 112px;
   object-fit: cover;
   margin: 0 auto;
-  background: var(--card);
-  border: 1px solid var(--line);
+  background: radial-gradient(circle at 35% 30%, #fffdf8, #f0e3c8);
+  border: 2px solid var(--m-gold-soft);
   border-radius: 50%;
-  box-shadow: var(--shadow-1);
+  box-shadow: 0 10px 28px rgba(74, 42, 24, 0.10), 0 0 0 6px rgba(182, 138, 76, 0.08);
   padding: 0;
   overflow: hidden;
 }
-.mantra-block + .mantra-block {
-  margin-top: 1.6rem;
-  padding-top: 1.4rem;
-  border-top: 1px dashed var(--line);
+
+/* ornamental divider between blocks */
+.mantra-page .mantra-block + .mantra-block {
+  margin-top: 1.75rem;
+  padding-top: 1.75rem;
+  border-top: 0;
+  position: relative;
 }
-.mantra-label {
-  font-family: var(--font);
-  font-size: 1.02rem;
-  color: var(--brand);
-  background: var(--brand-soft);
-  border: 1px solid var(--brand-line);
-  border-radius: 999px;
+.mantra-page .mantra-block + .mantra-block::before {
+  content: "✦";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  color: var(--m-gold);
+  background: var(--m-paper);
+  padding: 0 .9rem;
+  font-size: .85rem;
+  line-height: 1;
+}
+.mantra-page .mantra-block + .mantra-block::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--m-gold-soft) 20%, var(--m-gold) 50%, var(--m-gold-soft) 80%, transparent);
+}
+
+/* mantra label: elegant maroon typography (no grey pill) */
+.mantra-page .mantra-label {
   display: inline-block;
-  padding: .1rem .95rem;
-  margin: 0 0 .9rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-family: "Noto Serif Devanagari", "Kalimati", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--m-maroon);
+  letter-spacing: .01em;
 }
-.mantra-lines p {
-  font-family: var(--font);
-  font-size: 1.2rem;
-  line-height: 2;
+.mantra-page .mantra-label::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin: .55rem auto 0;
+  background: linear-gradient(90deg, transparent, var(--m-gold), transparent);
+  border-radius: 999px;
+}
+
+/* mantra text */
+.mantra-page .mantra-lines p {
+  font-family: "Noto Serif Devanagari", "Kalimati", Georgia, serif;
+  font-size: 1.28rem;
+  line-height: 2.05;
   margin: 0 0 .35rem;
-  color: var(--ink);
+  color: #2f2721;
 }
-.mantra-lines p:last-child { margin-bottom: 0; }
+.mantra-page .mantra-lines p:last-child { margin-bottom: 0; }
+
+.mantra-page .mantra-card-meta,
+.mantra-page .card .muted {
+  font-family: "Mukta", "Kalimati", Arial, sans-serif;
+}
+
+/* buttons/links in mantra page */
+.mantra-page .btn-ghost {
+  font-family: "Mukta", "Kalimati", Arial, sans-serif;
+  color: var(--m-maroon);
+  border-color: var(--m-line);
+  background: #fffdfa;
+}
+.mantra-page .btn-ghost:hover {
+  background: var(--m-gold-pale);
+  border-color: var(--m-gold-soft);
+  color: var(--m-maroon-dark);
+}
+
+/* keep grid/cards comfortable at 1100px */
+.mantra-page .grid.grid-3 { gap: 1.1rem; }
+
+@media (max-width: 700px) {
+  .mantra-page .page-body { width: min(1100px, calc(100% - 28px)); padding-block: 1.25rem 2.25rem; }
+  .mantra-page .page-head { padding: 0 0 1rem; }
+  .mantra-page .page-head.has-artwork { padding-right: 0; }
+  .mantra-page .page-head-artwork {
+    position: static;
+    width: 92px;
+    height: 92px;
+    margin: 0 0 1rem;
+  }
+  .mantra-page .mantra-detail { padding: 1.4rem 1rem 1.6rem; }
+  .mantra-page .mantra-lines p { font-size: 1.12rem; line-height: 1.95; }
+  .mantra-page .mantra-toolbar { flex-direction: column; align-items: stretch; gap: .65rem; }
+  .mantra-page .mantra-toolbar input { max-width: none; }
+}

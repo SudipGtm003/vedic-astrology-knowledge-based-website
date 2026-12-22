@@ -1,0 +1,154 @@
+name: Deploy to InfinityFree
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infinityfree-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Select website files and check PHP syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/site"
+          git ls-files -z -- '*.php' 'public/*' | while IFS= read -r -d '' file; do
+            case "$file" in
+              *.local.php|*.example.php|config/config.php|*/.*|.*|*/*/.*) continue ;;
+            esac
+            [[ -f "$file" && ! -L "$file" ]]
+            if [[ "$file" =~ ^([a-zA-Z0-9_-]+\.php|(views|lib|config/includes|public)/[a-zA-Z0-9_./-]+\.php|config/db\.php|public/[a-zA-Z0-9_./-]+\.(css|js|png|jpe?g|svg|webp|gif|ico|woff2?|ttf))$ ]]; then
+              if [[ "$file" == *.php ]]; then php -l "$file" >/dev/null; fi
+              cp --parents "$file" "$RUNNER_TEMP/site/"
+            fi
+          done
+          test -f "$RUNNER_TEMP/site/index.php"
+          test -f "$RUNNER_TEMP/site/views/learn.php"
+
+      - name: Prepare image validation
+        run: |
+          python -m venv "$RUNNER_TEMP/validation"
+          "$RUNNER_TEMP/validation/bin/python" -m pip install --only-binary=:all: Pillow==12.2.0
+          echo "$RUNNER_TEMP/validation/bin" >> "$GITHUB_PATH"
+
+      - name: Upload changed files over verified FTPS
+        env:
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        shell: python
+        run: |
+          import ftplib, hashlib, io, json, os, pathlib, ssl, sys, time
+          from PIL import Image, ImageChops, ImageStat
+          user, password = os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD']
+          if not user or not password:
+              sys.exit('Set FTP_USERNAME and FTP_PASSWORD in repository Actions secrets, then run this workflow again.')
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'site'
+          files = {p.relative_to(root).as_posix(): p for p in root.rglob('*') if p.is_file()}
+          hashes = {k: hashlib.sha256(p.read_bytes()).hexdigest() for k,p in files.items()}
+          manifest = 'config/deploy-hashes.json'
+          ftp = None
+          def transfer(label, operation):
+              global ftp
+              for attempt in range(5):
+                  try:
+                      if ftp is None:
+                          ftp = ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=45)
+                          ftp.connect('ftpupload.net', 21)
+                          ftp.login(user, password)
+                          ftp.prot_p()
+                          ftp.cwd('/htdocs')
+                          ftp.voidcmd('TYPE I')
+                          if not ftp.size('config/includes/db.local.php'):
+                              sys.exit('Missing host database configuration.')
+                      return operation(ftp)
+                  except (ftplib.error_perm, ssl.SSLCertVerificationError) as exc:
+                      sys.exit(f'{label}: {type(exc).__name__} {str(exc)[:3]}')
+                  except ftplib.all_errors as exc:
+                      print(f'{label}: {type(exc).__name__}. Reconnecting.', flush=True)
+                      if ftp is not None:
+                          ftp.close()
+                      ftp = None
+                      if attempt == 4:
+                          sys.exit('Transfer failed after five attempts.')
+                      time.sleep(2 ** attempt)
+
+          def read_manifest(conn):
+              buf = io.BytesIO()
+              try:
+                  conn.retrbinary('RETR ' + manifest, buf.write)
+              except ftplib.error_perm as exc:
+                  if not str(exc).startswith('550'):
+                      raise
+              try:
+                  data = json.loads(buf.getvalue())
+                  return data if isinstance(data, dict) else {}
+              except ValueError:
+                  return {}
+
+          def store(conn, name, payload):
+              conn.storbinary('STOR ' + name, io.BytesIO(payload), blocksize=65536)
+              if conn.size(name) == len(payload):
+                  return
+              if not name.lower().endswith(('.png', '.jpg', '.jpeg')):
+                  raise OSError('Upload size mismatch')
+              data = io.BytesIO()
+              conn.retrbinary('RETR ' + name, data.write)
+              with Image.open(io.BytesIO(payload)) as local, Image.open(data) as remote:
+                  if local.size != remote.size or local.format != remote.format:
+                      raise OSError('Image shape mismatch')
+                  diff = ImageChops.difference(local.convert('RGBA'), remote.convert('RGBA'))
+                  if local.format == 'JPEG':
+                      # JPEG recompression can introduce isolated channel differences.
+                      if max(ImageStat.Stat(diff).rms) > 2 or max(v for _, v in diff.getextrema()) > 32:
+                          raise OSError('JPEG content mismatch')
+                  elif any(high > 1 for low, high in diff.getextrema()):
+                      raise OSError('Image pixel mismatch')
+                  print(f'Verified re-encoded image {name}', flush=True)
+
+          def ensure_dir(conn, folder):
+              try:
+                  conn.cwd(folder)
+              except ftplib.error_perm:
+                  conn.mkd(folder)
+              else:
+                  conn.cwd('/htdocs')
+
+          old = transfer('Read deployment state', read_manifest)
+          def checkpoint():
+              transfer('Save deployment state', lambda c: store(c, manifest, json.dumps(old).encode()))
+
+          made = set()
+          pending = [k for k in hashes if old.get(k) != hashes[k]]
+          print(f'{len(pending)} files to upload.', flush=True)
+          for i, name in enumerate(sorted(pending, key=lambda k: k == 'index.php'), 1):
+              parent = pathlib.PurePosixPath(name).parent
+              for folder in [*reversed(parent.parents), parent]:
+                  if str(folder) != '.' and folder not in made:
+                      transfer(str(folder), lambda c: ensure_dir(c, str(folder)))
+                      made.add(folder)
+              payload = files[name].read_bytes()
+              transfer(name, lambda c: store(c, name, payload))
+              old[name] = hashes[name]
+              if i % 25 == 0:
+                  checkpoint()
+                  print(f'{i}/{len(pending)} uploaded and verified.', flush=True)
+          if old != hashes or pending:
+              old = hashes
+              checkpoint()
+          ftp.close()
+          print(f'Uploaded {len(pending)} of {len(files)} files. No remote files deleted.')
