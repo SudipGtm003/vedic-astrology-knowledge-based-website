@@ -205,6 +205,10 @@ if ($mode === 'lesson') {
     $pageTitle = bilingual_value('ज्योतिष सिक्नुहोस्', 'Learn Astrology');
 }
 
+if ($mode === 'catalog') {
+    $bodyClass = 'home-page';
+}
+
 $allCourses = fetch_all(
     'SELECT id, slug, title_np, title_en, description
      FROM courses WHERE is_published = 1 AND slug <> \'jyotish-siknuhos\' ORDER BY id'
@@ -228,45 +232,52 @@ require __DIR__ . '/../config/includes/header.php';
 
 <?php if ($mode === 'catalog'): ?>
 
-  <div class="page-head">
+  <div class="home-intro">
     <h1><?= e(bilingual_value('ज्योतिष सिक्नुहोस्', 'Learn Astrology')) ?></h1>
-    <p class="muted"><?= e(bilingual_value('तल दिइएका हरेक खण्डले कुण्डलीको एउटा महत्त्वपूर्ण पाटो छुट्टै सिकाउँछ। क्रमशः पढ्नुहोस् — सजिलैसँग वैदिक ज्योतिषको आधार बुझ्न सकिनेछ।', 'Each section below teaches one important part of reading a chart. Read in order to build a solid foundation in Vedic astrology.')) ?></p>
+    <p><?= e(bilingual_value('कुण्डली पढ्ने आधारभूत कुरा — राशि, ग्रह, भाव, नक्षत्रदेखि दशासम्म — सरल र क्रमबद्ध रूपमा सिक्नुहोस्।', 'Learn the basics of reading a chart — from rashi, graha, bhava and nakshatra to dasha — in a simple, structured way.')) ?></p>
   </div>
 
-  <div class="grid grid-4">
-    <?php foreach ($learnCards as $card): ?>
-      <a class="card card-link" href="?course=jyotish-siknuhos&lesson=<?= e($card[4]) ?>">
-        <div class="card-title"><?= e(bilingual_value($card[0], $card[1])) ?></div>
-        <p class="muted"><?= e(bilingual_value($card[2], $card[3])) ?></p>
+  <div class="home-block">
+    <h2 class="home-heading"><?= e(bilingual_value('सिकाइका विषयहरू', 'Learning Topics')) ?></h2>
+    <p class="home-subtext"><?= e(bilingual_value('एक-एक गरेर पढ्नुहोस्। हरेक विषयले कुण्डलीको एउटा महत्त्वपूर्ण भाग बुझाउँछ।', 'Read one topic at a time. Each one explains an important part of a chart.')) ?></p>
+
+    <div class="home-grid home-grid-topics">
+      <?php foreach ($learnCards as $card): ?>
+        <a class="home-card" href="?course=jyotish-siknuhos&lesson=<?= e($card[4]) ?>">
+          <h3 class="home-card-title"><?= e(bilingual_value($card[0], $card[1])) ?></h3>
+          <p class="home-card-text"><?= e(bilingual_value($card[2], $card[3])) ?></p>
+        </a>
+      <?php endforeach; ?>
+      <a class="home-card" href="<?= e($base) ?>views/naam-juraune.php">
+        <h3 class="home-card-title"><?= e(bilingual_value('नाम जोड्ने तरिका', 'How to Match Names')) ?></h3>
+        <p class="home-card-text"><?= e(bilingual_value('स्वरसिद्धान्त अनुसार नाम जोड्ने विधि — जन्म नक्षत्र, राशि र नामाक्षर तालिका सहित।', 'Name matching by sound principle — with birth nakshatra, rashi and syllable table.')) ?></p>
       </a>
-    <?php endforeach; ?>
-    <a class="card card-link" href="<?= e($base) ?>views/naam-juraune.php">
-      <div class="card-title"><?= e(bilingual_value('नाम जोड्ने तरिका', 'How to Match Names')) ?></div>
-      <p class="muted"><?= e(bilingual_value('स्वरसिद्धान्त अनुसार नाम जोड्ने विधि — जन्म नक्षत्र, राशि र नामाक्षर तालिका सहित।', 'Name matching by sound principle — with birth nakshatra, rashi and syllable table.')) ?></p>
-    </a>
+    </div>
   </div>
 
-  <h2 class="section-title mt-3"><span class="dot"></span><?= e(bilingual_value('पाठ्यक्रमहरू', 'Courses')) ?></h2>
-  <p class="muted"><?= e(bilingual_value('व्यवस्थित पाठसहितको पाठ्यक्रम।', 'Structured courses with lessons.')) ?></p>
+  <div class="home-block">
+    <h2 class="home-heading"><?= e(bilingual_value('पाठ्यक्रमहरू', 'Courses')) ?></h2>
+    <p class="home-subtext"><?= e(bilingual_value('क्रमबद्ध पाठसहितको पाठ्यक्रम।', 'Structured courses with step-by-step lessons.')) ?></p>
 
-  <?php if ($allCourses === []): ?>
-    <div class="card"><p class="muted"><?= e(bilingual_value('अहिले कुनै पाठ्यक्रम उपलब्ध छैन।', 'No courses available right now.')) ?></p></div>
-  <?php endif; ?>
+    <?php if ($allCourses === []): ?>
+      <p class="home-empty"><?= e(bilingual_value('अहिले कुनै पाठ्यक्रम उपलब्ध छैन।', 'No courses available right now.')) ?></p>
+    <?php endif; ?>
 
-  <div class="grid grid-2">
-    <?php foreach ($allCourses as $c): ?>
-      <?php
-        $cEnrolled = $userId !== null && is_enrolled($userId, (int) $c['id']);
-        $cStats    = $cEnrolled ? course_stats((int) $c['id'], (int) $userId) : null;
-      ?>
-      <a class="card card-link" href="?course=<?= e($c['slug']) ?>">
-        <div class="card-title"><?= e(bilingual_value($c['title_np'], $c['title_en'])) ?></div>
-        <p class="muted"><?= e(bilingual_value($c['description'], null)) ?></p>
-        <?php if ($cStats !== null): ?>
-          <div class="muted"><?= (int) $cStats['done'] ?>/<?= (int) $cStats['total'] ?> पाठ पूरा — <?= (int) $cStats['percent'] ?>%</div>
-        <?php endif; ?>
-      </a>
-    <?php endforeach; ?>
+    <div class="home-grid home-grid-courses">
+      <?php foreach ($allCourses as $c): ?>
+        <?php
+          $cEnrolled = $userId !== null && is_enrolled($userId, (int) $c['id']);
+          $cStats    = $cEnrolled ? course_stats((int) $c['id'], (int) $userId) : null;
+        ?>
+        <a class="home-card" href="?course=<?= e($c['slug']) ?>">
+          <h3 class="home-card-title"><?= e(bilingual_value($c['title_np'], $c['title_en'])) ?></h3>
+          <p class="home-card-text"><?= e(bilingual_value($c['description'], null)) ?></p>
+          <?php if ($cStats !== null): ?>
+            <p class="home-card-meta"><?= (int) $cStats['done'] ?>/<?= (int) $cStats['total'] ?> <?= e(bilingual_value('पाठ पूरा', 'lessons done')) ?> — <?= (int) $cStats['percent'] ?>%</p>
+          <?php endif; ?>
+        </a>
+      <?php endforeach; ?>
+    </div>
   </div>
 
 <?php else: ?>

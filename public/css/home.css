@@ -1,0 +1,108 @@
+﻿/* home.css - simple homepage, plain academic layout */
+
+.home-page {
+  background: #faf8f3;
+  color: #2f2a25;
+}
+
+.home-page .page-body {
+  width: min(1100px, calc(100% - 32px));
+  padding-block: 1.5rem 2rem;
+}
+
+.home-intro {
+  padding-bottom: 1.1rem;
+  margin-bottom: 1.4rem;
+  border-bottom: 1px solid #ddd6cc;
+}
+.home-intro h1 {
+  margin: 0 0 .35rem;
+  font-size: 1.9rem;
+  line-height: 1.3;
+  color: #5a2f2a;
+  font-weight: 700;
+}
+.home-intro p {
+  margin: 0;
+  max-width: 760px;
+  font-size: .98rem;
+  line-height: 1.75;
+  color: #4f4741;
+}
+
+.home-block { margin-bottom: 1.25rem; }
+.home-block:last-child { margin-bottom: 0; }
+.home-heading {
+  margin: 0 0 .2rem;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  color: #5a2f2a;
+  font-weight: 700;
+}
+.home-subtext {
+  margin: 0 0 .75rem;
+  font-size: .92rem;
+  line-height: 1.7;
+  color: #4f4741;
+}
+.home-empty {
+  margin: 0;
+  padding: .9rem 1rem;
+  background: #fff;
+  border: 1px solid #ddd6cc;
+  color: #625a53;
+}
+
+.home-grid {
+  display: grid;
+  gap: .85rem;
+}
+.home-grid-topics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.home-grid-courses {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.home-card {
+  display: block;
+  padding: .9rem 1rem;
+  background: #fff;
+  border: 1px solid #ddd6cc;
+  border-radius: 4px;
+  text-decoration: none;
+  color: inherit;
+}
+.home-card:hover {
+  border-color: #b9a88f;
+  text-decoration: none;
+}
+.home-card-title {
+  margin: 0 0 .3rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: #4f2f2b;
+  font-weight: 700;
+}
+.home-card-text {
+  margin: 0;
+  font-size: .88rem;
+  line-height: 1.65;
+  color: #4f4741;
+}
+.home-card-meta {
+  margin: .55rem 0 0;
+  font-size: .82rem;
+  color: #6a4a34;
+}
+
+@media (max-width: 980px) {
+  .home-grid-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-grid-courses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .home-page .page-body { width: min(1100px, calc(100% - 24px)); padding-block: 1.1rem 1.5rem; }
+  .home-grid-topics,
+  .home-grid-courses { grid-template-columns: 1fr; }
+  .home-intro h1 { font-size: 1.65rem; }
+}

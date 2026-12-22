@@ -53,67 +53,24 @@ $footerLearn = [
 
 <?php if (!$hideFooter): ?>
 <footer class="site-footer">
-  <div class="container footer-grid">
+  <div class="container footer-main">
+    <a class="footer-identity" href="<?= e($base) ?>views/learn.php">
+      <img class="footer-logo" src="<?= e($base) ?>public/img/ganesh.png" width="34" height="34" alt="">
+      <span class="footer-identity-text">
+        <strong>Learn Vedic Astrology</strong>
+        <small><?= e(bilingual_value('सिकाइ • खोज • बुझाइ', 'Learn • Search • Understand')) ?></small>
+      </span>
+    </a>
 
-    <div class="footer-brand">
-      <a class="footer-identity" href="<?= e($base) ?>views/learn.php">
-        <img class="footer-logo" src="<?= e($base) ?>public/img/ganesh.png" width="44" height="44" alt="">
-        <span class="footer-identity-text">
-          <strong><?= e(SITE_NAME) ?></strong>
-          <small><?= e(bilingual_value('ज्योतिष सिकाइ मञ्च', 'Jyotish Learning Platform')) ?></small>
-        </span>
-      </a>
-
-      <p class="footer-tagline">
-        <?= e(bilingual_value(
-            'नेपालको वैदिक ज्योतिष शिक्षा मञ्च — पाठ र अभ्याससहित।',
-            'Nepal-focused Vedic astrology platform — lessons and practice.'
-        )) ?>
-      </p>
-
-      <div class="footer-actions">
-        <a class="footer-btn footer-btn-solid" href="<?= e($base) ?>views/guide.php">
-          <?= e(bilingual_value('सिकाइ सुरु गर्नुहोस्', 'Start Learning')) ?>
-          <span aria-hidden="true">→</span>
-        </a>
-      </div>
-    </div>
-
-    <nav class="footer-col" aria-labelledby="footer-topics">
-      <h2 id="footer-topics"><?= e(bilingual_value('विषयहरू', 'Topics')) ?></h2>
-      <ul>
-        <?php foreach ($footerTopics as [$footCode, $np, $en]): ?>
-          <li>
-            <a href="<?= e($base) ?>views/topic.php?category=<?= e($footCode) ?>">
-              <?= e(bilingual_value($np, $en)) ?>
-            </a>
-          </li>
-        <?php endforeach; ?>
-      </ul>
+    <nav class="footer-links" aria-label="<?= e(bilingual_value('फुटर लिंक', 'Footer links')) ?>">
+      <?php foreach ($footerLearn as [$href, $np, $en]): ?>
+        <a href="<?= e($base) ?><?= e($href) ?>"><?= e(bilingual_value($np, $en)) ?></a>
+      <?php endforeach; ?>
     </nav>
-
-    <nav class="footer-col" aria-labelledby="footer-learn">
-      <h2 id="footer-learn"><?= e(bilingual_value('सिकाइ र स्रोत', 'Learn & Resources')) ?></h2>
-      <ul>
-        <?php foreach ($footerLearn as [$href, $np, $en]): ?>
-          <li>
-            <a href="<?= e($base) ?><?= e($href) ?>">
-              <?= e(bilingual_value($np, $en)) ?>
-            </a>
-          </li>
-        <?php endforeach; ?>
-      </ul>
-    </nav>
-
   </div>
 
-  <div class="footer-bottom">
-    <div class="container footer-bottom-inner">
-      <span>
-        © <?= date('Y') ?> VEDIC ASTROLOGY BASED KNOWLEDGE — ALL RIGHTS RESERVED TO
-        <a href="https://sudipgautam.info.np" target="_blank" rel="noopener">sudipgautam.info.np</a>
-      </span>
-    </div>
+  <div class="container footer-bottom">
+    <span>© <?= date('Y') ?> Learn Vedic Astrology | <?= e(bilingual_value('विकासकर्ता', 'Developed by')) ?> <a href="https://sudipgautam.info.np" target="_blank" rel="noopener">Sudip Gautam</a></span>
   </div>
 </footer>
 <?php endif; ?>

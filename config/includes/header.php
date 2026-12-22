@@ -24,7 +24,7 @@ if ($currentCat === '' && $currentSlug !== '') {
 }
 
 $section = $isHome ? 'home' : ($currentFile === 'mantras.php' ? 'mantras' : '');
-$bodyClass = $section === 'mantras' ? 'mantra-page' : '';
+$bodyClass = $bodyClass ?? ($section === 'mantras' ? 'mantra-page' : '');
 ?>
 <!DOCTYPE html>
 <html lang="<?= current_lang() === 'en' ? 'en' : 'ne' ?>">
