@@ -268,11 +268,20 @@ require __DIR__ . '/../config/includes/header.php';
         <?php
           $cEnrolled = $userId !== null && is_enrolled($userId, (int) $c['id']);
           $cStats    = $cEnrolled ? course_stats((int) $c['id'], (int) $userId) : null;
+          $isJyotishBase = ($c['slug'] === 'jyotish-mul-adhar');
+          $cardHref = $isJyotishBase
+              ? '?course=jyotish-mul-adhar&lesson=what-is-jyotish'
+              : '?course=' . $c['slug'];
+          $cardTitleNp = $isJyotishBase ? 'ज्योतिष के हो?' : $c['title_np'];
+          $cardTitleEn = $isJyotishBase ? 'What is Jyotish?' : $c['title_en'];
+          $cardDesc = $isJyotishBase
+              ? bilingual_value('वैदिक ज्योतिषको परिचय, उद्देश्य र आधारभूत विचार।', 'Introduction, purpose, and basic ideas of Vedic astrology.')
+              : (string) $c['description'];
         ?>
-        <a class="home-card" href="?course=<?= e($c['slug']) ?>">
-          <h3 class="home-card-title"><?= e(bilingual_value($c['title_np'], $c['title_en'])) ?></h3>
-          <p class="home-card-text"><?= e(bilingual_value($c['description'], null)) ?></p>
-          <?php if ($cStats !== null): ?>
+        <a class="home-card" href="<?= e($cardHref) ?>">
+          <h3 class="home-card-title"><?= e(bilingual_value($cardTitleNp, $cardTitleEn)) ?></h3>
+          <p class="home-card-text"><?= e(bilingual_value($cardDesc, null)) ?></p>
+          <?php if ($cStats !== null && !$isJyotishBase): ?>
             <p class="home-card-meta"><?= (int) $cStats['done'] ?>/<?= (int) $cStats['total'] ?> <?= e(bilingual_value('पाठ पूरा', 'lessons done')) ?> — <?= (int) $cStats['percent'] ?>%</p>
           <?php endif; ?>
         </a>
