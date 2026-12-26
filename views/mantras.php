@@ -166,24 +166,6 @@ require __DIR__ . '/../config/includes/header.php';
     <a class="btn btn-ghost" href="<?= e($base) ?>views/mantras.php">◀ <?= e(bilingual_value('मन्त्र सूचीमा फर्कनुहोस्', 'Back to mantras')) ?></a>
   </p>
 
-<?php elseif ($cat === ''): ?>
-
-  <section>
-    <h2 class="section-title"><span class="dot"></span><?= e(bilingual_value('श्रेणीहरू', 'Categories')) ?></h2>
-
-    <div class="grid grid-3">
-      <?php foreach ($catMeta as $code => $meta): ?>
-        <a class="card card-link card-artwork" href="?cat=<?= e($code) ?>">
-          <span class="card-artwork-img">
-            <img src="<?= e($base) ?>public/img/om.png" alt="" width="64" height="64" loading="lazy">
-          </span>
-          <div class="card-title"><?= e(bilingual_value($meta['np'], $meta['en'])) ?></div>
-          <div class="muted"><?= (int) ($counts[$code] ?? 0) ?> <?= e(bilingual_value('मन्त्र', 'mantras')) ?></div>
-        </a>
-      <?php endforeach; ?>
-    </div>
-  </section>
-
 <?php else: ?>
 
   <div class="mantra-toolbar">

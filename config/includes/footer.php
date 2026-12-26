@@ -12,13 +12,6 @@ $base = $base ?? base_path();
 // फुटर सिर्फ home page (views/learn.php) मा मात्र देखाउने
 $hideFooter = !empty($hideFooter) || (!$standalone && basename($_SERVER['PHP_SELF'] ?? '') !== 'learn.php');
 
-$footerTopics = [
-    ['bhava', 'भाव', 'Bhava'],
-    ['rashi', 'राशि', 'Rashi'],
-    ['graha', 'ग्रह', 'Graha'],
-    ['nakshatra', 'नक्षत्र', 'Nakshatra'],
-];
-
 $footerLearn = [
     ['views/guide.php', 'सिकाइ मार्ग', 'Learning Guide'],
     ['views/learn.php', 'पाठ्यक्रम', 'Courses'],
