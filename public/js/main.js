@@ -523,16 +523,44 @@ const VAL = (() => {
     }, opts));
     const html = await res.text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
+
     const newMain = doc.querySelector('main.page-body');
     const oldMain = document.querySelector('main.page-body');
+    const newHeader = doc.querySelector('.site-header');
+    const oldHeader = document.querySelector('.site-header');
+    const newFooter = doc.querySelector('.site-footer');
+    const oldFooter = document.querySelector('.site-footer');
+
     if (!newMain || !oldMain) {
       window.location.href = url;
       return;
     }
+
+    if (newHeader && oldHeader) oldHeader.outerHTML = newHeader.outerHTML;
     oldMain.innerHTML = newMain.innerHTML;
     oldMain.className = newMain.className;
+
+    if (newFooter && oldFooter) oldFooter.outerHTML = newFooter.outerHTML;
+    else if (newFooter && !oldFooter) oldMain.insertAdjacentElement('afterend', newFooter);
+    else if (!newFooter && oldFooter) oldFooter.remove();
+
+    // update flash message (alert block before main)
+    document.querySelectorAll('.container > .alert').forEach((el) => el.parentElement.remove());
+    const newAlert = doc.querySelector('.container > .alert');
+    if (newAlert) {
+      const wrap = document.createElement('div');
+      wrap.className = 'container';
+      wrap.appendChild(newAlert.cloneNode(true));
+      oldMain.parentNode.insertBefore(wrap, oldMain);
+    }
+
+    document.body.className = doc.body.className;
+    document.body.dataset.lang = doc.body.dataset.lang || '';
     document.title = doc.title || document.title;
     window.scrollTo(0, 0);
+    initNavbar();
+    initRailTop();
+    initBackToTop();
     initPage();
   }
 
