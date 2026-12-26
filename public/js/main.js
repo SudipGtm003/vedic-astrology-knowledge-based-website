@@ -492,15 +492,86 @@ const VAL = (() => {
     apply();
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    initNavbar();
-    initRailTop();
+  function initPage() {
     initSideGroups();
     initComboTool();
     initConfirmForms();
     initSidebarFilter();
     initMantraFilter();
+  }
+
+  function isInternalLink(a) {
+    if (!a) return false;
+    const href = a.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return false;
+    if (a.target === '_blank' || a.hasAttribute('download')) return false;
+    try {
+      const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin) return false;
+      if (url.pathname.indexOf('/logout.php') !== -1) return false;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function loadPage(url, options) {
+    const opts = options || {};
+    const res = await fetch(url, Object.assign({
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'fetch' }
+    }, opts));
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const newMain = doc.querySelector('main.page-body');
+    const oldMain = document.querySelector('main.page-body');
+    if (!newMain || !oldMain) {
+      window.location.href = url;
+      return;
+    }
+    oldMain.innerHTML = newMain.innerHTML;
+    oldMain.className = newMain.className;
+    document.title = doc.title || document.title;
+    window.scrollTo(0, 0);
+    initPage();
+  }
+
+  function initSpa() {
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a');
+      if (!isInternalLink(a)) return;
+      e.preventDefault();
+      loadPage(a.href).catch(() => { window.location.href = a.href; });
+    });
+
+    document.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!form || form.id === 'combo-form') return;
+      if (form.dataset.confirm) return;
+      const method = (form.getAttribute('method') || 'get').toLowerCase();
+      const action = form.getAttribute('action') || window.location.href;
+      let url;
+      try { url = new URL(action, window.location.href); } catch (err) { return; }
+      if (url.origin !== window.location.origin) return;
+
+      e.preventDefault();
+      if (method === 'get') {
+        const params = new URLSearchParams(new FormData(form));
+        url.search = params.toString();
+        loadPage(url.toString()).catch(() => { window.location.href = url.toString(); });
+      } else {
+        loadPage(url.toString(), { method: 'POST', body: new FormData(form) })
+          .catch(() => form.submit());
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initNavbar();
+    initRailTop();
     initBackToTop();
+    initPage();
+    initSpa();
   });
 
   return { request, escapeHtml };
