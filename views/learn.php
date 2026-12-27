@@ -256,8 +256,7 @@ require __DIR__ . '/../config/includes/header.php';
   </div>
 
   <div class="home-block">
-    <h2 class="home-heading"><?= e(bilingual_value('पाठ्यक्रमहरू', 'Courses')) ?></h2>
-    <p class="home-subtext"><?= e(bilingual_value('क्रमबद्ध पाठसहितको पाठ्यक्रम।', 'Structured courses with step-by-step lessons.')) ?></p>
+    <h2 class="home-heading">वैदिक ज्योतिष अध्ययन</h2>
 
     <?php if ($allCourses === []): ?>
       <p class="home-empty"><?= e(bilingual_value('अहिले कुनै पाठ्यक्रम उपलब्ध छैन।', 'No courses available right now.')) ?></p>

@@ -48,19 +48,7 @@ $bodyClass = $bodyClass ?? ($section === 'mantras' ? 'mantra-page' : '');
         <small>सिकाइ • खोज • बुझाइ</small>
       </span>
     </a>
-
-    <form class="header-search" action="<?= e($base) ?>views/search.php" method="get" role="search">
-      <label class="sr-only" for="nav-q"><?= e(bilingual_value('खोज', 'Search')) ?></label>
-      <input id="nav-q" type="search" name="q" placeholder="<?= e(bilingual_value('विषय खोज्नुहोस्…', 'Search topics…')) ?>">
-      <button type="submit" aria-label="<?= e(bilingual_value('खोज', 'Search')) ?>">
-        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
-          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
-          <line x1="12.6" y1="12.6" x2="17" y2="17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-      </button>
-    </form>
-
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav"
+<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav"
             aria-label="<?= e(bilingual_value('मेनु खोल्नुहोस्', 'Open menu')) ?>">
       <span></span><span></span><span></span>
     </button>
