@@ -383,18 +383,28 @@ const VAL = (() => {
     document.body.dataset.lang = doc.body.dataset.lang || '';
     document.title = doc.title || document.title;
     window.scrollTo(0, 0);
+    currentUrl = url;
     initNavbar();
     initRailTop();
     initBackToTop();
     initPage();
   }
 
+  let currentUrl = window.location.href;
+
+  function resolveUrl(href) {
+    return new URL(href, currentUrl).toString();
+  }
+
   function initSpa() {
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a');
       if (!isInternalLink(a)) return;
+      const href = a.getAttribute('href');
+      if (!href) return;
       e.preventDefault();
-      loadPage(a.href).catch(() => { window.location.href = a.href; });
+      const target = resolveUrl(href);
+      loadPage(target).catch(() => { window.location.href = target; });
     });
 
     document.addEventListener('submit', (e) => {
@@ -402,9 +412,9 @@ const VAL = (() => {
       if (!form || form.id === 'combo-form') return;
       if (form.dataset.confirm) return;
       const method = (form.getAttribute('method') || 'get').toLowerCase();
-      const action = form.getAttribute('action') || window.location.href;
+      const action = form.getAttribute('action') || currentUrl;
       let url;
-      try { url = new URL(action, window.location.href); } catch (err) { return; }
+      try { url = new URL(action, currentUrl); } catch (err) { return; }
       if (url.origin !== window.location.origin) return;
 
       e.preventDefault();
