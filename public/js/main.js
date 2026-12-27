@@ -23,146 +23,12 @@ const VAL = (() => {
 
     const result = document.getElementById('combo-result');
     const bhava = document.getElementById('bhava_id');
-    const rashi = document.getElementById('rashi_id');
-    const dropdown = document.getElementById('graha-dropdown');
-    const multiBtn = document.getElementById('graha-multi-btn');
-    const btnLabel = document.getElementById('graha-btn-label');
-    const countBadge = document.getElementById('graha-count');
-    const panel = document.getElementById('graha-panel');
-    const clearBtn = document.getElementById('graha-clear');
-    const doneBtn = document.getElementById('graha-done');
-    const rowsBox = document.getElementById('graha-list');
-    const chipsRow = document.getElementById('chips-row');
-    const chipsList = document.getElementById('chips-list');
-    const quickList = document.getElementById('chips-quick');
-
-    const GRAHAS = {};
-    const order = [];
-    rowsBox.querySelectorAll('.multi-row').forEach((row) => {
-      GRAHAS[row.dataset.id] = row.dataset.name;
-      order.push(row.dataset.id);
-    });
-
-    let selected = [{ id: '1', retro: false }];
-    let focus = '1';
-
-    // राहु(8) / केतु(9) सधैँ वक्री
-    const isAutoRetro = (id) => id === '8' || id === '9';
-    const entryOf = (id) => selected.find((item) => item.id === id) || null;
-
-    function btnText() {
-      if (selected.length === 0) return 'रिक्त भाव (कुनै ग्रह छैन)';
-      if (selected.length === 1) {
-        const only = selected[0];
-        return GRAHAS[only.id] + (only.retro ? ' (वक्री)' : '');
-      }
-      return selected
-        .map((item) => GRAHAS[item.id] + (item.retro ? '(व)' : ''))
-        .join(', ');
-    }
-
-    function multiTabs() {
-      if (selected.length <= 1) return '';
-      return `<div class="shloka-tabs"><span class="stab-label">ग्रह श्लोक छान्नुहोस्:</span>${selected
-        .map((item) => `<button type="button" class="stab${item.id === focus ? ' on' : ''}" data-gid="${item.id}">${escapeHtml(GRAHAS[item.id] || '')}${item.retro ? '(व)' : ''}</button>`)
-        .join('')}</div>`;
-    }
-
-    function renderChips() {
-      rowsBox.querySelectorAll('.multi-row').forEach((row) => {
-        const id = row.dataset.id;
-        const item = entryOf(id);
-        row.classList.toggle('on', !!item);
-        const retroBtn = row.querySelector('.multi-retro');
-        retroBtn.hidden = !item;
-        retroBtn.textContent = item && item.retro ? 'वक्री (व)' : 'मार्गी';
-        retroBtn.classList.toggle('on', !!(item && item.retro));
-      });
-
-      btnLabel.textContent = btnText();
-      countBadge.hidden = selected.length <= 1;
-      countBadge.textContent = `${selected.length} ग्रह युति`;
-
-      chipsList.innerHTML = selected
-        .map((item) => `
-          <span class="chip">
-            <span class="chip-name">${escapeHtml(GRAHAS[item.id] || '')}</span>
-            ${item.retro ? '<span class="chip-badge">वक्री</span>' : ''}
-            <button type="button" class="chip-x" data-remove="${item.id}" title="हटाउनुहोस्" aria-label="हटाउनुहोस्">×</button>
-          </span>`)
-        .join('');
-
-      // थप्नुहोस् — बाँकीका पहिलो ४ ग्रह
-      quickList.innerHTML = order
-        .filter((id) => !entryOf(id))
-        .slice(0, 4)
-        .map((id) => `<button type="button" class="chip chip-add" data-add="${id}">+ ${escapeHtml(GRAHAS[id] || '')}</button>`)
-        .join('');
-
-      chipsRow.hidden = selected.length === 0;
-    }
-
-    function toggle(id) {
-      const item = entryOf(id);
-      if (item) {
-        selected = selected.filter((x) => x.id !== id);
-        if (focus === id) focus = selected.length ? selected[0].id : null;
-      } else {
-        selected = selected.concat({ id, retro: isAutoRetro(id) });
-        if (!focus) focus = id;
-      }
-      renderChips();
-    }
-
-    function openPanel(open) {
-      panel.hidden = !open;
-      multiBtn.classList.toggle('open', open);
-      multiBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    }
-
-    multiBtn.addEventListener('click', () => openPanel(panel.hidden));
-    doneBtn.addEventListener('click', () => openPanel(false));
-
-    clearBtn.addEventListener('click', () => {
-      selected = [];
-      focus = null;
-      renderChips();
-    });
-
-    document.addEventListener('mousedown', (event) => {
-      if (!panel.hidden && !dropdown.contains(event.target)) openPanel(false);
-    });
-
-    rowsBox.addEventListener('click', (event) => {
-      const row = event.target.closest('.multi-row');
-      if (!row) return;
-
-      if (event.target.closest('.multi-retro')) {
-        const item = entryOf(row.dataset.id);
-        if (item) {
-          item.retro = !item.retro;
-          renderChips();
-        }
-        return;
-      }
-
-      toggle(row.dataset.id);
-    });
-
-    chipsRow.addEventListener('click', (event) => {
-      const remove = event.target.closest('[data-remove]');
-      if (remove) {
-        toggle(remove.dataset.remove);
-        return;
-      }
-      const add = event.target.closest('[data-add]');
-      if (add) toggle(add.dataset.add);
-    });
+    const graha = document.getElementById('graha_id');
 
     function render(data) {
       if (!data || !data.found) {
         const message = data && data.pending
-          ? 'यो संयोजनको विवरण अहिले उपलब्ध छैन।'
+          ? 'यो संयोजनको विवरण उपलब्ध छैन।'
           : 'यो संयोजनको विवरण भेटिएन।';
         result.innerHTML = `<p class="combo-empty">${message}</p>`;
         return;
@@ -187,9 +53,10 @@ const VAL = (() => {
       `;
 
       if (shloka) {
+        const isVerse = /[॥।]/.test(shloka) || shloka.includes('\n');
         html += `
           <div class="combo-section">
-            <h3>शास्त्रीय संस्कृत श्लोक</h3>
+            <h3>${isVerse ? 'शास्त्रीय संस्कृत श्लोक' : 'स्रोत'}</h3>
             <p class="combo-shloka">${escapeHtml(shloka)}</p>
           </div>`;
       }
@@ -215,27 +82,23 @@ const VAL = (() => {
     }
 
     async function fetchReading() {
-      if (!focus || !bhava.value || !rashi.value) {
-        result.innerHTML = '<p class="combo-empty">भाव, राशि र ग्रह छान्नुहोस्।</p>';
+      if (!graha.value || !bhava.value) {
+        result.innerHTML = '<p class="combo-empty">ग्रह र भाव छान्नुहोस्।</p>';
         return;
       }
 
-      const item = entryOf(focus) || { retro: false };
       const params = new URLSearchParams({
         action: 'combination',
-        target_type: 'bhava_rashi',
+        target_type: 'bhava',
         bhava_id: bhava.value,
-        rashi_id: rashi.value,
-        graha_id: focus,
-        retrograde: item.retro ? '1' : '0'
+        graha_id: graha.value
       });
 
       result.classList.add('loading');
-
       try {
         render(await request(`${endpoint}?${params.toString()}`));
       } catch (error) {
-        result.innerHTML = '<p class="combo-empty">डाटा लोड गर्न असफल भयो।</p>';
+        result.innerHTML = '<p class="combo-empty">डेटा लोड हुन सकेन।</p>';
         console.error(error);
       } finally {
         result.classList.remove('loading');
@@ -244,18 +107,9 @@ const VAL = (() => {
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      openPanel(false);
       fetchReading();
     });
 
-    result.addEventListener('click', (event) => {
-      const tab = event.target.closest('.stab');
-      if (!tab) return;
-      focus = tab.dataset.gid;
-      fetchReading();
-    });
-
-    renderChips();
     fetchReading();
   }
 

@@ -180,48 +180,24 @@ CREATE TABLE rashis (
 -- ============================================================================
 
 CREATE TABLE graha_bhava (
-    graha_id               TINYINT UNSIGNED NOT NULL,
-    bhava_id               TINYINT UNSIGNED NOT NULL,
-    interpretation_np      MEDIUMTEXT NOT NULL,
-    interpretation_en      MEDIUMTEXT DEFAULT NULL,
-    positive_effects       MEDIUMTEXT DEFAULT NULL,
-    challenges             MEDIUMTEXT DEFAULT NULL,
-    career_indication      MEDIUMTEXT DEFAULT NULL,
-    financial_indication   MEDIUMTEXT DEFAULT NULL,
-    relationship_indication MEDIUMTEXT DEFAULT NULL,
-    classical_interpretation MEDIUMTEXT DEFAULT NULL,
-    sanskrit_reference     VARCHAR(255)   DEFAULT NULL,
-    remedies               MEDIUMTEXT     DEFAULT NULL,
-
+    graha_id INT NOT NULL,
+    bhava_id INT NOT NULL,
+    interpretation_np TEXT,
+    sanskrit_reference VARCHAR(300),
     PRIMARY KEY (graha_id, bhava_id),
-    KEY idx_gb_bhava (bhava_id),
-    CONSTRAINT fk_gb_graha FOREIGN KEY (graha_id)
-        REFERENCES grahas(id) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT fk_gb_bhava FOREIGN KEY (bhava_id)
-        REFERENCES bhavas(id) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB;
+    FOREIGN KEY (graha_id) REFERENCES grahas(id) ON DELETE CASCADE,
+    FOREIGN KEY (bhava_id) REFERENCES bhavas(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE graha_rashi (
-    graha_id                TINYINT UNSIGNED NOT NULL,
-    rashi_id                TINYINT UNSIGNED NOT NULL,
-    interpretation_np       MEDIUMTEXT NOT NULL,
-    interpretation_en       MEDIUMTEXT DEFAULT NULL,
-    positive_effects        MEDIUMTEXT DEFAULT NULL,
-    challenges              MEDIUMTEXT DEFAULT NULL,
-    career_indication       MEDIUMTEXT DEFAULT NULL,
-    financial_indication    MEDIUMTEXT DEFAULT NULL,
-    relationship_indication MEDIUMTEXT DEFAULT NULL,
-    classical_interpretation MEDIUMTEXT DEFAULT NULL,
-    sanskrit_reference      VARCHAR(255)   DEFAULT NULL,
-    remedies                MEDIUMTEXT     DEFAULT NULL,
-
+    graha_id INT NOT NULL,
+    rashi_id INT NOT NULL,
+    interpretation_np TEXT,
+    sanskrit_reference VARCHAR(300),
     PRIMARY KEY (graha_id, rashi_id),
-    KEY idx_gr_rashi (rashi_id),
-    CONSTRAINT fk_gr_graha FOREIGN KEY (graha_id)
-        REFERENCES grahas(id) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT fk_gr_rashi FOREIGN KEY (rashi_id)
-        REFERENCES rashis(id) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB;
+    FOREIGN KEY (graha_id) REFERENCES grahas(id) ON DELETE CASCADE,
+    FOREIGN KEY (rashi_id) REFERENCES rashis(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
 -- SECTION 5 : LMS  (courses, lessons, progress)

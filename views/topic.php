@@ -139,6 +139,30 @@ if ($mode === 'listing') {
          LIMIT 8',
         [':id' => (int) $row['id']]
     );
+
+    $grahaRelations = ['friend' => [], 'enemy' => []];
+    if (($row['cat_code'] ?? '') === 'graha') {
+        $grahaRow = fetch_one('SELECT id FROM grahas WHERE name_np = :np OR name_en = :en LIMIT 1', [':np' => $row['name_np'], ':en' => $row['name_en']]);
+        if ($grahaRow) {
+            $relRows = fetch_all(
+                'SELECT r.name_np, r.name_en, cr.rel
+                 FROM combo_relations cr
+                 JOIN rashis r ON r.id = cr.rashi_id
+                 WHERE cr.graha_id = :g
+                 ORDER BY r.sort_order',
+                [':g' => (int) $grahaRow['id']]
+            );
+            foreach ($relRows as $rr) {
+                $name = bilingual_value($rr['name_np'], $rr['name_en']);
+                if (strpos((string) $rr['rel'], 'मित्र') !== false) {
+                    $grahaRelations['friend'][] = $name;
+                } elseif (strpos((string) $rr['rel'], 'शत्रु') !== false) {
+                    $grahaRelations['enemy'][] = $name;
+                }
+            }
+        }
+    }
+
     $pageTitle = bilingual_value($row['name_np'], $row['name_en']);
 }
 
@@ -310,7 +334,19 @@ require __DIR__ . '/../config/includes/header.php';
 
       <?php endif; ?>
 
-      <?php if ($related !== []): ?>
+            <?php if (!empty($grahaRelations['friend']) || !empty($grahaRelations['enemy'])): ?>
+        <div class="card mb-1">
+          <h2>मित्र र शत्रु राशि</h2>
+          <?php if (!empty($grahaRelations['friend'])): ?>
+            <p><strong>मित्र राशि:</strong> <?= e(implode(', ', $grahaRelations['friend'])) ?></p>
+          <?php endif; ?>
+          <?php if (!empty($grahaRelations['enemy'])): ?>
+            <p><strong>शत्रु राशि:</strong> <?= e(implode(', ', $grahaRelations['enemy'])) ?></p>
+          <?php endif; ?>
+        </div>
+      <?php endif; ?>
+
+<?php if ($related !== []): ?>
         <div class="card">
           <h2><?= e(bilingual_value('सम्बन्धित विषय', 'Related topics')) ?></h2>
           <div class="grid grid-4">
