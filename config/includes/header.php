@@ -95,7 +95,14 @@ $bodyClass = $bodyClass ?? ($section === 'mantras' ? 'mantra-page' : '');
         </a>
       </div>
 
-      <div class="nav-item">
+            <div class="nav-item">
+        <a class="nav-link<?= $section === 'grahabhav' ? ' active' : '' ?>"
+           href="<?= e($base) ?>views/grahabhavfaladesh.php"<?= $section === 'grahabhav' ? ' aria-current="page"' : '' ?>>
+          <?= e(bilingual_value('ग्रह भावफल', 'Graha Bhavfal')) ?>
+        </a>
+      </div>
+
+<div class="nav-item">
         <a class="nav-link<?= $section === 'mantras' ? ' active' : '' ?>"
            href="<?= e($base) ?>views/mantras.php"<?= $section === 'mantras' ? ' aria-current="page"' : '' ?>>
           <?= e(bilingual_value('मन्त्र', 'Mantras')) ?>

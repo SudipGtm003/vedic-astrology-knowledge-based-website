@@ -9,12 +9,13 @@ $base = base_path();
 $grahas = fetch_all('SELECT id, name_np, name_en FROM grahas ORDER BY sort_order');
 $bhavas = fetch_all('SELECT id, house_number, name_np FROM bhavas ORDER BY house_number');
 
-$pageTitle = 'संयोजन विश्लेषण';
+$pageTitle = 'ग्रह भावफल';
+$section = 'grahabhav';
 require __DIR__ . '/../config/includes/header.php';
 ?>
 
 <div class="page-head">
-  <h1>संयोजन विश्लेषण</h1>
+  <h1>ग्रह भावफल</h1>
   <p class="muted">ग्रह र भाव छान्नुहोस् र फल हेर्नुहोस्।</p>
 </div>
 

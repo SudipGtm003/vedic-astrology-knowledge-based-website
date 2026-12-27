@@ -74,11 +74,11 @@ require __DIR__ . '/../config/includes/header.php';
           'Building a chart starts with the lagna (Ascendant) — the sign rising in the eastern sky at the moment and place of birth. The first bhava begins at the lagna and the twelve houses are counted in the direction of the Earth’s rotation.'
       ) ?>
       <?= bilingual(
-          'त्यसपछि ग्रहहरूलाई भाव र राशिमा राखेर तिनका सम्बन्ध, दृष्टि र योगहरू विश्लेषण गरिन्छ। संयोजन विश्लेषण यही क्रमको सरलीकृत रूप हो — ग्रह र भाव वा ग्रह र राशिको सम्बन्ध एकैसाथ हेर्ने सुविधा।',
+          'त्यसपछि ग्रहहरूलाई भाव र राशिमा राखेर तिनका सम्बन्ध, दृष्टि र योगहरू विश्लेषण गरिन्छ। ग्रह भावफल यही क्रमको सरलीकृत रूप हो — ग्रह र भाव वा ग्रह र राशिको सम्बन्ध एकैसाथ हेर्ने सुविधा।',
           'Grahas are then placed into houses and signs, and their relationships, aspects and yogas are analysed. Combination Analysis is a simplified form of the same process — it lets you inspect a graha against a bhava, or a graha against a rashi, in one step.'
       ) ?>
       <p class="mt-1">
-        <a class="btn btn-primary btn-sm" href="<?= e($base) ?>views/combo.php"><?= e(bilingual_value('संयोजन विश्लेषण खोल्नुहोस्', 'Open Combination Analysis')) ?></a>
+        <a class="btn btn-primary btn-sm" href="<?= e($base) ?>views/grahabhavfaladesh.php"><?= e(bilingual_value('ग्रह भावफल खोल्नुहोस्', 'Open Combination Analysis')) ?></a>
       </p>
     </section>
 
@@ -87,7 +87,7 @@ require __DIR__ . '/../config/includes/header.php';
       <ul class="plain">
         <li><?= e(bilingual_value('१. ग्रह, राशि र भावको परिचय पढ्नुहोस्।', '1. Read the introduction to grahas, rashis and bhavas.')) ?></li>
         <li><?= e(bilingual_value('२. २७ नक्षत्र र पञ्चाङ्गका अंगहरू बुझ्नुहोस्।', '2. Learn the 27 nakshatras and the parts of the panchanga.')) ?></li>
-        <li><?= e(bilingual_value('३. संयोजन विश्लेषणबाट ग्रह–भाव सम्बन्ध अभ्यास गर्नुहोस्।', '3. Practise graha–bhava relations with Combination Analysis.')) ?></li>
+        <li><?= e(bilingual_value('३. ग्रह भावफलबाट ग्रह–भाव सम्बन्ध अभ्यास गर्नुहोस्।', '3. Practise graha–bhava relations with Combination Analysis.')) ?></li>
         <li><?= e(bilingual_value('४. पाठ्यक्रम लिएर सबै पाठहरू पूरा गर्नुहोस्।', '4. Enrol in a course and complete the lessons.')) ?></li>
         <li><?= e(bilingual_value('५. सिकेका विषयहरू नियमित रूपमा पुनरावलोकन गर्नुहोस्।', '5. Revisit the topics you have learned regularly.')) ?></li>
       </ul>

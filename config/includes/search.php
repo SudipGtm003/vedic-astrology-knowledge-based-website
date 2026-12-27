@@ -105,7 +105,7 @@ function rebuild_search_index(): int
                 ':np'    => $row['gnp'] . ' | ' . $row['gs'] . ' | ' . $row['bnp'] . ' | '
                            . $row['bs'] . ' | ' . $row['interpretation_np'],
                 ':en'    => $row['gen'] . ' | ' . $row['gs'] . ' | ' . $row['ben'] . ' | ' . $row['bs'],
-                ':url'   => 'views/combo.php?g=' . $row['graha_id'] . '&b=' . $row['bhava_id'],
+                ':url'   => 'views/grahabhavfaladesh.php?g=' . $row['graha_id'] . '&b=' . $row['bhava_id'],
             ]
         );
         $count++;
@@ -127,7 +127,7 @@ function rebuild_search_index(): int
                 ':np'    => $row['gnp'] . ' | ' . $row['gs'] . ' | ' . $row['rnp'] . ' | '
                            . $row['rs'] . ' | ' . $row['interpretation_np'],
                 ':en'    => $row['gen'] . ' | ' . $row['gs'] . ' | ' . $row['ren'] . ' | ' . $row['rs'],
-                ':url'   => 'views/combo.php?g=' . $row['graha_id'] . '&r=' . $row['rashi_id'],
+                ':url'   => 'views/grahabhavfaladesh.php?g=' . $row['graha_id'] . '&r=' . $row['rashi_id'],
             ]
         );
         $count++;
