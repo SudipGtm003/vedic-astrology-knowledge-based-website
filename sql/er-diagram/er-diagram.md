@@ -19,8 +19,8 @@ readable. In draw.io, place each group inside a rectangle labelled by section.
 | E. LMS | `courses`, `lessons`, `enrollments`, `lesson_progress` | `schema.sql` |
 | F. Search & audit | `search_index`, `activity_log` | `schema.sql` |
 | G. Mantras | `mantras` (standalone, no FK) | `schema.sql` |
-| H. Expanded combinations (3-axis) | `graha_bhava_rashi`, `graha_nakshatra`, `graha_graha`, `dasha_faladesh` | `sql/seed-combo/combo-expanded-seed.sql` |
-| I. Combination knowledge base | `combo_bhavas`, `combo_rashis`, `combo_grahas`, `combo_relations`, `combo_texts`, `combo_group_texts`, `combo_graha_fal`, `combo_bhavesh_fal` — lookup tables, **no FKs by design** | `schema.sql` §9, data from `sql/seed-combo/combo-lookup-seed.sql` |
+| H. Expanded combinations (3-axis) | `graha_bhava_rashi`, `graha_nakshatra`, `graha_graha`, `dasha_faladesh` | `sql/seed-combo/combo-expanded-tables.sql` |
+| I. Combination knowledge base | `combo_bhavas`, `combo_rashis`, `combo_grahas`, `combo_relations`, `combo_texts`, `combo_group_texts`, `combo_graha_fal`, `combo_bhavesh_fal` — lookup tables, **no FKs by design** | `schema.sql` §9, data from `sql/seed-combo/combo-lookup.sql` |
 
 ---
 
@@ -79,11 +79,11 @@ Write this straight into the "Relationships" section.
 | 9 | `users` N → N `courses` | M:N | `enrollments` `UNIQUE(user_id, course_id)` | Prevents double-enrolment |
 | 10 | `users` N → N `lessons` | M:N | `lesson_progress` composite PK | Progress tracking |
 | 11 | `users` 1 → N `activity_log` | 1:N | `activity_log.user_id` | Audit trail |
-| 12 | `grahas` N → N `bhavas` × `rashis` (3-axis) | M:N | `graha_bhava_rashi` composite PK — **1296** rows | `ON DELETE CASCADE` — the third combination axis; health/spiritual columns added by `sql/seed-combo/combo-health-spiritual-seed.sql` |
+| 12 | `grahas` N → N `bhavas` × `rashis` (3-axis) | M:N | `graha_bhava_rashi` composite PK — **1296** rows | `ON DELETE CASCADE` — the third combination axis; health/spiritual columns added by `sql/seed-combo/graha-bhava-rashi-health-spiritual.sql` |
 | 13 | `grahas` N → N `topics` (nakshatra) | M:N | `graha_nakshatra` composite PK — **243** rows | `ON DELETE CASCADE` — nakshatras are `topics` rows under category `nakshatra` |
 | 14 | `grahas` N → N `grahas` (self) | M:N | `graha_graha` `(graha_id, graha2_id)` — **81** rows | `ON DELETE CASCADE` — graha-to-graha relationships |
 | 15 | `grahas` ×3 → `dasha_faladesh` | M:N:N | `dasha_faladesh` `(maha_id, antar_id, praty_id)` — **729** rows | `ON DELETE CASCADE` — maha/antar/praty dasha lords |
-| 16 | `combo_*` lookup tables (group I) | none | own surrogate/natural PKs | **No FKs by design** — reference lists; reload with `sql/seed-combo/combo-lookup-seed.sql` |
+| 16 | `combo_*` lookup tables (group I) | none | own surrogate/natural PKs | **No FKs by design** — reference lists; reload with `sql/seed-combo/combo-lookup.sql` |
 
 ---
 

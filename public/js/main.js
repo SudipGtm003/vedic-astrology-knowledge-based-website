@@ -162,83 +162,54 @@ const VAL = (() => {
     function render(data) {
       if (!data || !data.found) {
         const message = data && data.pending
-          ? 'यो संयोजनको फलदेश अहिले तयार हुँदैछ।'
-          : 'यो संयोजनको विवरण उपलब्ध छैन।';
+          ? 'यो संयोजनको विवरण अहिले उपलब्ध छैन।'
+          : 'यो संयोजनको विवरण भेटिएन।';
         result.innerHTML = `<p class="combo-empty">${message}</p>`;
         return;
       }
 
-      const bold = (text) => text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-
+      const bold = (text) => String(text ?? '').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
       const paras = (text) => String(text || '')
         .split(/\n\s*\n/)
         .filter((part) => part.trim() !== '')
         .map((part) => `<p>${bold(escapeHtml(part))}</p>`)
         .join('');
 
-      const bullets = (items) => (!Array.isArray(items) || items.length === 0
-        ? ''
-        : `<ul class="combo-list">${items
-          .map((item) => `<li>${bold(escapeHtml(item))}</li>`)
-          .join('')}</ul>`);
-
       const title = data.title_np || `${data.graha_np} + ${data.target_np}`;
-      const head = `
+      const shloka = (data.reading && data.reading.shloka) || data.sanskrit_reference || '';
+      const bhavartha = (data.reading && data.reading.shloka_translation) || data.interpretation_np || '';
+      const relation = (data.reading && data.reading.relationship) || '';
+      const strength = (data.reading && data.reading.strength) || '';
+
+      let html = `
         <h2>${escapeHtml(title)}</h2>
-        <p class="card-sanskrit">${escapeHtml(data.sanskrit_line || '')}</p>`;
+        <p class="card-sanskrit">${escapeHtml(data.sanskrit_line || '')}</p>
+      `;
 
-      let sections = [];
-      if (data.reading) {
-        const reading = data.reading;
-        const bhavesh = reading.bhavesh || {};
-
-        sections = [
-          [
-            'शास्त्रीय संस्कृत श्लोक',
-            `${multiTabs()}<p class="combo-shloka">${escapeHtml(reading.shloka || '')}</p>`
-          ],
-          ['नेपाली भावार्थ', paras(reading.shloka_translation)],
-          [
-            'सम्बन्ध र फल बल',
-            `<p><strong>सम्बन्ध:</strong> ${escapeHtml(reading.relationship || '')}</p>`
-            + `<p><strong>फल बल:</strong> ${escapeHtml(reading.strength || '')}</p>`
-          ],
-          ['ज्योतिषीय विश्लेषण', paras(reading.analysis)],
-          [
-            '🔑 भावेश फल (बृहत्पाराशर होराशास्त्र)',
-            `<p class="bhavesh-title">${escapeHtml([bhavesh.label, bhavesh.title].filter(Boolean).join(' — '))}</p>
-             <div class="combo-box bx-amber">
-               <span class="box-tag">📜 बृ.पा.हो.शा. (भावेशफलाध्याय) — श्लोक ${escapeHtml(String(bhavesh.shlokaNo ?? ''))}</span>
-               <p class="box-shloka">${escapeHtml(bhavesh.shloka || '')}</p>
-             </div>
-             <div class="combo-box bx-blue">
-               <span class="box-tag">नेपाली भावार्थ</span>
-               ${paras(bhavesh.meaning)}
-             </div>
-             <div class="combo-box bx-gray">
-               <span class="box-tag">ज्योतिषीय व्याख्या</span>
-               ${paras(bhavesh.commentary)}
-             </div>`,
-            'bhavesh-kicker'
-          ],
-          ['सकारात्मक प्रभाव', bullets(reading.positive_effects)],
-          ['चुनौतीहरू', bullets(reading.negative_effects)],
-          ['उपाय', bullets(reading.remedies)]
-        ];
+      if (shloka) {
+        html += `
+          <div class="combo-section">
+            <h3>शास्त्रीय संस्कृत श्लोक</h3>
+            <p class="combo-shloka">${escapeHtml(shloka)}</p>
+          </div>`;
       }
 
-      const html = `
-        ${head}
-        ${sections
-          .filter(([, body]) => body && String(body).trim() !== '')
-          .map(([heading, body, cls]) => `
-            <div class="combo-section">
-              <h3${cls ? ` class="${cls}"` : ''}>${heading}</h3>
-              ${body}
-            </div>
-          `)
-          .join('')}
-      `;
+      if (bhavartha) {
+        html += `
+          <div class="combo-section">
+            <h3>नेपाली भावार्थ</h3>
+            ${paras(bhavartha)}
+          </div>`;
+      }
+
+      if (relation || strength) {
+        html += `
+          <div class="combo-section">
+            <h3>सम्बन्ध र फल बल</h3>
+            ${relation ? `<p><strong>सम्बन्ध:</strong> ${escapeHtml(relation)}</p>` : ''}
+            ${strength ? `<p><strong>फल बल:</strong> ${escapeHtml(strength)}</p>` : ''}
+          </div>`;
+      }
 
       result.innerHTML = html;
     }
