@@ -243,7 +243,11 @@ require __DIR__ . '/../config/includes/header.php';
 
     <div class="home-grid home-grid-topics">
       <?php foreach ($learnCards as $card): ?>
-        <a class="home-card" href="?course=jyotish-siknuhos&lesson=<?= e($card[4]) ?>">
+        <?php
+          $href = '?course=jyotish-siknuhos&lesson=' . $card[4];
+          if ($card[4] === 'bhava-parichay') $href = $base . 'views/topic.php?category=bhava';
+        ?>
+        <a class="home-card" href="<?= e($href) ?>">
           <h3 class="home-card-title"><?= e(bilingual_value($card[0], $card[1])) ?></h3>
           <p class="home-card-text"><?= e(bilingual_value($card[2], $card[3])) ?></p>
         </a>
