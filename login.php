@@ -18,36 +18,17 @@ if (is_post()) {
     $email    = post('email');
     $password = post('password');
 
-    // Session-based login throttling: 5 consecutive failures lock the form
-    // for 5 minutes (server-side counter; resets on success).
-    $fails     = (int) ($_SESSION['login_fails'] ?? 0);
-    $lockUntil = (int) ($_SESSION['login_lock_until'] ?? 0);
-
-    if ($lockUntil > time()) {
-        $error = bilingual_value(
-            'धेरै पटक गलत भयो। ' . (int) ceil(($lockUntil - time()) / 60) . ' मिनेटपछि फेरि प्रयास गर्नुहोस्।',
-            'Too many failed attempts. Try again in ' . (int) ceil(($lockUntil - time()) / 60) . ' minute(s).'
-        );
-    } elseif ($email === '' || $password === '') {
-        $error = bilingual_value('इमेल र पासवर्ड दुवै चाहिन्छ।', 'Email and password are both required.');
+    if ($email === '' || $password === '') {
+        $error = bilingual_value('इमेल र पासवर्ड दुवै भर्नुहोस्।', 'Email and password are both required.');
     } else {
         $result = attempt_login($email, $password);
 
         if ($result['ok']) {
-            unset($_SESSION['login_fails'], $_SESSION['login_lock_until']);
             flash('success', bilingual_value('स्वागत छ, ' . $result['user']['name'] . '!', 'Welcome, ' . $result['user']['name'] . '!'));
             redirect(home_link_for_role());
         }
 
-        $fails++;
-        $_SESSION['login_fails'] = $fails;
-
-        if ($fails >= 5) {
-            $_SESSION['login_lock_until'] = time() + 300;
-            $error = bilingual_value('धेरै पटक गलत भयो। ५ मिनेटपछि फेरि प्रयास गर्नुहोस्।', 'Too many failed attempts. Try again in 5 minutes.');
-        } else {
-            $error = $result['error'];
-        }
+        $error = $result['error'];
     }
 }
 

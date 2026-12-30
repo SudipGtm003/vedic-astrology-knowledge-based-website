@@ -12,15 +12,15 @@ readable. In draw.io, place each group inside a rectangle labelled by section.
 
 | Group | Tables | DDL lives in |
 |---|---|---|
-| A. Users | `users` | `schema.sql` |
-| B. Content | `categories`, `topics`, `topic_content`, `topic_remedies`, `related_topics` | `schema.sql` |
-| C. Canonical entities | `grahas`, `bhavas`, `rashis` | `schema.sql` |
-| D. Combinations (2-axis) | `graha_bhava`, `graha_rashi` | `schema.sql` |
-| E. LMS | `courses`, `lessons`, `enrollments`, `lesson_progress` | `schema.sql` |
-| F. Search & audit | `search_index`, `activity_log` | `schema.sql` |
-| G. Mantras | `mantras` (standalone, no FK) | `schema.sql` |
-| H. Expanded combinations (3-axis) | `graha_bhava_rashi`, `graha_nakshatra`, `graha_graha`, `dasha_faladesh` | `sql/seed-combo/combo-expanded-tables.sql` |
-| I. Combination knowledge base | `combo_bhavas`, `combo_rashis`, `combo_grahas`, `combo_relations`, `combo_texts`, `combo_group_texts`, `combo_graha_fal`, `combo_bhavesh_fal` — lookup tables, **no FKs by design** | `schema.sql` §9, data from `sql/seed-combo/combo-lookup.sql` |
+| A. Users | `users` | DB schema |
+| B. Content | `categories`, `topics`, `topic_content`, `topic_remedies`, `related_topics` | DB schema |
+| C. Canonical entities | `grahas`, `bhavas`, `rashis` | DB schema |
+| D. Combinations (2-axis) | `graha_bhava`, `graha_rashi` | DB schema |
+| E. LMS | `courses`, `lessons`, `enrollments`, `lesson_progress` | DB schema |
+| F. Search & audit | `search_index`, `activity_log` | DB schema |
+| G. Mantras | `mantras` (standalone, no FK) | DB schema |
+| H. Expanded combinations (3-axis) | `graha_bhava_rashi`, `graha_nakshatra`, `graha_graha`, `dasha_faladesh` | DB schema |
+| I. Combination knowledge base | `combo_grahas`, `combo_relations` (active lookup tables, **no FKs by design**). Removed as unused: `combo_bhavas`, `combo_rashis`, `combo_texts`, `combo_group_texts`, `combo_graha_fal`, `combo_bhavesh_fal` (see `sql/remove-unused-tables.sql`). | migration/DB state | `schema.sql` §9, data from `sql/seed-combo/combo-lookup.sql` |
 
 ---
 

@@ -110,7 +110,7 @@ $bodyClass = $bodyClass ?? ($section === 'mantras' ? 'mantra-page' : '');
       ?>
       <a class="btn btn-ghost lang-toggle" href="<?= e($langHref) ?>" aria-label="<?= e($nextLang === 'en' ? 'Switch to English' : 'नेपालीमा बदल्नुहोस्') ?>" title="<?= e($nextLang === 'en' ? 'English' : 'नेपाली') ?>"><?= e($langLabel) ?></a>
       <?php if (is_logged_in()): ?>
-        <a class="btn btn-ghost" href="<?= e($base . home_link_for_role()) ?>"><?= e(bilingual_value('मेरो सिकाइ', 'My Learning')) ?></a>
+        <a class="btn btn-ghost" href="<?= e($base) ?>notes.php"><?= e(bilingual_value('मेरो नोटहरू', 'My Notes')) ?></a>
         <a class="btn btn-ghost" href="<?= e($base) ?>profile.php"><?= e(bilingual_value('प्रोफाइल', 'Profile')) ?></a>
         <a class="btn btn-primary" href="<?= e($base) ?>logout.php"><?= e(bilingual_value('लगआउट', 'Logout')) ?></a>
       <?php else: ?>

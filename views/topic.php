@@ -93,7 +93,7 @@ if ($mode === 'listing') {
     }
 
     $listing = fetch_all(
-        'SELECT t.id, t.slug, t.name_np, t.name_en, t.sanskrit_name,
+        'SELECT t.id, t.slug, t.name_np, t.name_en, t.sanskrit_name, t.sort_order,
                 c.name_np AS cat_np, c.name_en AS cat_en
          FROM topics t
          JOIN categories c ON c.id = t.category_id
@@ -217,38 +217,47 @@ require __DIR__ . '/../config/includes/header.php';
   <div class="content">
 
     <?php if ($mode === 'listing'): ?>
+      <?php $isBhavaListing = (($category['code'] ?? '') === 'bhava'); ?>
       <div class="page-head">
         <div class="breadcrumb">
           <a href="learn.php"><?= e(bilingual_value('गृह', 'Home')) ?></a> / <?= e(bilingual_value($category['name_np'], $category['name_en'])) ?>
         </div>
-        <h1><?= e(bilingual_value($category['name_np'], $category['name_en'])) ?></h1>
-        <p class="muted">
-          <?= count($listing) ?> <?= e(bilingual_value('विषय उपलब्ध', 'topics available')) ?>
-        </p>
+        <?php if ($isBhavaListing): ?>
+          <h1><?= e(bilingual_value('द्वादश भाव कुण्डली', 'Twelve Bhava Kundali')) ?></h1>
+          <p class="muted"><?= e(bilingual_value('सम्बन्धित भावको विस्तृत जानकारी हेर्न उक्त भावमा थिच्नुहोस्।', 'Click a house to view its details.')) ?></p>
+        <?php else: ?>
+          <h1><?= e(bilingual_value($category['name_np'], $category['name_en'])) ?></h1>
+          <p class="muted">
+            <?= count($listing) ?> <?= e(bilingual_value('विषय उपलब्ध', 'topics available')) ?>
+          </p>
+        <?php endif; ?>
       </div>
 
       <?php if ($listing === []): ?>
-        <div class="card"><p class="muted"><?= e(bilingual_value('यो श्रेणीमा अहिले कुनै विषय छैन।', 'No topics in this category yet.')) ?></p></div>
+        <div class="card"><p class="muted"><?= e(bilingual_value('यो श्रेणीमा हाल कुनै विषय छैन।', 'No topics in this category yet.')) ?></p></div>
       <?php endif; ?>
 
-      <div class="grid grid-3">
-        <?php foreach ($listing as $t): ?>
-          <?php $artwork = topic_artwork($pageCode, (string) $t['slug']); ?>
-          <a class="card card-link<?= $artwork !== null ? ' card-artwork' : '' ?>"
-             href="?slug=<?= e($t['slug']) ?>">
-            <?php if ($artwork !== null): ?>
-              <span class="card-artwork-img">
-                <img src="<?= e($artwork) ?>" alt="" width="64" height="64" loading="lazy">
-              </span>
-            <?php endif; ?>
-            <?php if ($t['sanskrit_name']): ?>
-              <div class="card-sanskrit"><?= e($t['sanskrit_name']) ?></div>
-            <?php endif; ?>
-            <div class="card-title"><?= e(bilingual_value($t['name_np'], $t['name_en'])) ?></div>
-          </a>
-        <?php endforeach; ?>
-      </div>
-
+      <?php if ($isBhavaListing): ?>
+        <?php require __DIR__ . '/bhava-kundali.php'; ?>
+      <?php else: ?>
+        <div class="grid grid-3">
+          <?php foreach ($listing as $t): ?>
+            <?php $artwork = topic_artwork($pageCode, (string) $t['slug']); ?>
+            <a class="card card-link<?= $artwork !== null ? ' card-artwork' : '' ?>"
+               href="?slug=<?= e($t['slug']) ?>">
+              <?php if ($artwork !== null): ?>
+                <span class="card-artwork-img">
+                  <img src="<?= e($artwork) ?>" alt="" width="64" height="64" loading="lazy">
+                </span>
+              <?php endif; ?>
+              <?php if ($t['sanskrit_name']): ?>
+                <div class="card-sanskrit"><?= e($t['sanskrit_name']) ?></div>
+              <?php endif; ?>
+              <div class="card-title"><?= e(bilingual_value($t['name_np'], $t['name_en'])) ?></div>
+            </a>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
     <?php else: ?>
 
       <div class="page-head<?= $topicArtwork !== null ? ' has-artwork' : '' ?>">

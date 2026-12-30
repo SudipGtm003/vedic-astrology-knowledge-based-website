@@ -138,3 +138,18 @@ body[data-lang="en"] .lang-np { display: none; }
   margin-bottom: .75rem;
 }
 .progress-bar span { display: block; height: 100%; background: var(--accent); }
+
+
+/* My Notes */
+.notes-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+.notes-title { margin: 0; }
+.notes-subtitle { margin: .25rem 0 0; }
+.note-preview { margin: .35rem 0 .75rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.note-actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: auto; }
+.note-delete-form { margin: 0; }
+.note-card { display: flex; flex-direction: column; }
+.note-content { line-height: 1.75; }
+
+@media (max-width: 640px) {
+  .notes-top { flex-direction: column; align-items: flex-start; }
+}
