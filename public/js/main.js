@@ -391,6 +391,7 @@ const VAL = (() => {
   }
 
   let currentUrl = window.location.href;
+  history.replaceState({ spa: true, url: currentUrl }, '', window.location.href);
 
   function resolveUrl(href) {
     return new URL(href, currentUrl).toString();
@@ -404,7 +405,9 @@ const VAL = (() => {
       if (!href) return;
       e.preventDefault();
       const target = resolveUrl(href);
-      loadPage(target).catch(() => { window.location.href = target; });
+      loadPage(target).then(() => {
+        history.pushState({ spa: true, url: target }, '', window.location.href);
+      }).catch(() => { window.location.href = target; });
     });
 
     document.addEventListener('submit', (e) => {
@@ -421,10 +424,24 @@ const VAL = (() => {
       if (method === 'get') {
         const params = new URLSearchParams(new FormData(form));
         url.search = params.toString();
-        loadPage(url.toString()).catch(() => { window.location.href = url.toString(); });
+        const target = url.toString();
+        loadPage(target).then(() => {
+          history.pushState({ spa: true, url: target }, '', window.location.href);
+        }).catch(() => { window.location.href = target; });
       } else {
-        loadPage(url.toString(), { method: 'POST', body: new FormData(form) })
+        const target = url.toString();
+        loadPage(target, { method: 'POST', body: new FormData(form) })
+          .then(() => {
+            history.pushState({ spa: true, url: target }, '', window.location.href);
+          })
           .catch(() => form.submit());
+      }
+    });
+
+    window.addEventListener('popstate', (e) => {
+      const state = e.state;
+      if (state && state.spa && state.url) {
+        loadPage(state.url).catch(() => { window.location.href = state.url; });
       }
     });
   }
